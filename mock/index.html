@@ -1,0 +1,1414 @@
+<title>What Would Mom Do</title>
+<meta name="description" content="Ask the app, not Mom. She's off duty.">
+<meta property="og:title" content="What would Mom do?">
+<meta property="og:description" content="Ask the app, not Mom. She's off duty.">
+<meta name="apple-mobile-web-app-title" content="WWMD">
+<meta name="theme-color" content="#1a171e">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>document.documentElement.setAttribute("data-theme","dark");</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Layout: one narrow app column with a step rail on top; each step is its own screen, like a phone app. */
+:root {
+  --bg: #fbf9fc;
+  --surface: #ffffff;
+  --ink: #2a2230;
+  --muted: #6d6375;
+  --line: #e7e0ec;
+  --plum: #6b2f6a;
+  --plum-soft: #f3e8f2;
+  --sun: #e9a32b;
+  --sun-soft: #fdf2dc;
+  --good: #2f7a52;
+  --good-soft: #e3f3ea;
+  --warn: #a6631a;
+  --bad: #b23a3a;
+  --bad-soft: #fbe7e7;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17131a; --surface: #211b25; --ink: #f1eaf3; --muted: #b0a5b7; --line: #3a3140;
+    --plum: #d89ad6; --plum-soft: #3a2639; --sun: #f0b54d; --sun-soft: #3b2f17;
+    --good: #7fd1a3; --good-soft: #1d3428; --warn: #e0a560; --bad: #ef8b8b; --bad-soft: #3d1f22;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17131a; --surface: #211b25; --ink: #f1eaf3; --muted: #b0a5b7; --line: #3a3140;
+  --plum: #d89ad6; --plum-soft: #3a2639; --sun: #f0b54d; --sun-soft: #3b2f17;
+  --good: #7fd1a3; --good-soft: #1d3428; --warn: #e0a560; --bad: #ef8b8b; --bad-soft: #3d1f22;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 20px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.mockbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .85rem; }
+.mockbar .tag { background: var(--sun-soft); color: var(--warn); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+.viewsw { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--plum-soft); border-radius: 14px; }
+.viewsw button { border: 0; border-radius: 10px; padding: 10px 8px; font: 700 .92rem var(--body); background: transparent; color: var(--plum); cursor: pointer; }
+.viewsw button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.badge { display: inline-block; min-width: 1.4em; padding: 0 6px; border-radius: 999px; background: var(--sun); color: #2a2230; font-size: .75rem; }
+.badge[hidden] { display: none !important; }
+.mitem { display: flex; flex-direction: column; gap: 10px; padding-block: 14px; border-top: 1px solid var(--line); }
+.mitem:first-child { border-top: 0; padding-top: 0; }
+.mitem .final { color: var(--good); font-weight: 700; font-size: .88rem; }
+.confirmed.safe { color: var(--warn); background: var(--sun-soft); }
+.confirmed { display: inline-block; margin-left: 50px; font-size: .78rem; font-weight: 700; color: var(--good); background: var(--good-soft); padding: 2px 10px; border-radius: 999px; }
+.rail { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.rail button { flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 .85rem var(--body); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.rail button[aria-current="true"] { background: var(--plum); border-color: var(--plum); color: var(--bg); }
+.rail button.notes { border-style: dashed; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, label:focus-within { outline: 3px solid var(--sun); outline-offset: 2px; }
+.screen { display: flex; flex-direction: column; gap: 20px; }
+.btn { border: 0; border-radius: 12px; padding: 12px 18px; font: 700 1rem var(--body); cursor: pointer; background: var(--plum); color: var(--bg); }
+.btn.ghost { background: transparent; color: var(--plum); border: 1.5px solid var(--plum); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Hero */
+.hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; padding-block: 18px 8px; }
+.photo { position: relative; width: 168px; height: 168px; border-radius: 50%; border: 3px dashed var(--plum); background: var(--plum-soft); display: grid; place-items: center; cursor: pointer; overflow: hidden; color: var(--plum); font-weight: 700; font-size: .9rem; }
+.photo.has { border-style: solid; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.photo .plus { font-family: var(--display); font-size: 2.4rem; line-height: 1; display: block; }
+.hero h1 { font-size: clamp(2.3rem, 8vw, 3.6rem); font-weight: 800; letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: var(--plum); }
+.hero .sub { max-width: 46ch; color: var(--muted); font-size: 1.05rem; }
+.field { display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; max-width: 360px; }
+.field label { font-weight: 700; font-size: .9rem; }
+input[type=text], textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+textarea { min-height: 80px; resize: vertical; }
+.lens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 460px; text-align: left; }
+.lens label { position: relative; display: flex; flex-direction: column; gap: 4px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 14px; cursor: pointer; font-size: .85rem; color: var(--muted); }
+.lens label b { font-family: var(--display); font-size: 1.05rem; color: var(--ink); }
+.lens input { position: absolute; opacity: 0; }
+.lens label:has(input:checked) { border-color: var(--plum); background: var(--plum-soft); }
+.lens .rec { align-self: flex-start; background: var(--good-soft); color: var(--good); font-weight: 700; font-size: .75rem; padding: 2px 8px; border-radius: 999px; }
+@media (max-width: 400px) { .lens { grid-template-columns: 1fr; } }
+.how { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: var(--plum-soft); }
+.how ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.how li { display: grid; grid-template-columns: 7.8rem 1fr; gap: 12px; align-items: baseline; }
+.how h3 { font-size: 1.6rem; }
+.how li span { font-size: .92rem; }
+.how li b { white-space: nowrap; font-family: var(--display); font-size: 1.1rem; color: var(--plum); }
+@media (max-width: 400px) { .how li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Questionnaire */
+.progress { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--plum); transition: width .3s; }
+.q { display: flex; flex-direction: column; gap: 10px; padding-block: 14px; border-top: 1px solid var(--line); }
+.q:first-of-type { border-top: 0; padding-top: 0; }
+.q .src { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.scale label { position: relative; text-align: center; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 2px; font-size: .78rem; cursor: pointer; color: var(--muted); }
+.scale input { position: absolute; opacity: 0; }
+.scale label:has(input:checked) { background: var(--plum); border-color: var(--plum); color: var(--bg); font-weight: 700; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--plum); text-decoration: underline; cursor: pointer; }
+.perk { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; background: var(--good-soft); color: var(--good); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+.perk-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; background: var(--good); color: var(--bg); padding: 2px 8px; border-radius: 999px; }
+.example { font-size: .82rem; background: var(--sun-soft); color: var(--warn); padding: 8px 12px; border-radius: 10px; }
+
+/* Profile */
+.style-card { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.mini-photo { width: 84px; height: 84px; border-radius: 50%; background: var(--plum-soft); border: 2px solid var(--plum); overflow: hidden; display: grid; place-items: center; font-family: var(--display); font-size: 1.8rem; color: var(--plum); }
+.mini-photo img { width: 100%; height: 100%; object-fit: cover; }
+.style-name { font-family: var(--display); font-size: 1.9rem; font-weight: 800; color: var(--plum); }
+.bars { display: flex; flex-direction: column; gap: 12px; }
+.bar { display: grid; grid-template-columns: 11rem 1fr 2.5rem; gap: 10px; align-items: center; font-size: .9rem; }
+.bar .track { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--plum); border-radius: 999px; }
+.bar .fill.sun { background: var(--sun); }
+.bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+@media (max-width: 520px) { .bar { grid-template-columns: 1fr 2.5rem; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+.quad { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; position: relative; }
+.quad div { padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: .85rem; display: flex; flex-direction: column; gap: 2px; }
+.quad div.on { background: var(--plum-soft); border-color: var(--plum); }
+.quad b { font-family: var(--display); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--sun-soft); color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: .88rem; }
+
+/* Quiz */
+.scenario { display: flex; flex-direction: column; gap: 12px; padding-block: 16px; border-top: 1px solid var(--line); }
+.scenario:first-of-type { border-top: 0; padding-top: 0; }
+.bubble { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; }
+.bubble .av { width: 40px; height: 40px; border-radius: 50%; background: var(--plum-soft); overflow: hidden; display: grid; place-items: center; font-family: var(--display); color: var(--plum); font-weight: 700; }
+.bubble .av img { width: 100%; height: 100%; object-fit: cover; }
+.bubble p { background: var(--plum-soft); border-radius: 4px 14px 14px 14px; padding: 10px 14px; }
+.grade { display: flex; gap: 6px; flex-wrap: wrap; }
+.grade button { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: 600 .88rem var(--body); cursor: pointer; }
+.grade button.sel.yes { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.grade button.sel.close { background: var(--sun-soft); border-color: var(--sun); color: var(--warn); }
+.grade button.sel.no { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.score { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.score .big { font-family: var(--display); font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.score .pill { padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .85rem; }
+.pill.pass { background: var(--good-soft); color: var(--good); }
+.pill.fail { background: var(--bad-soft); color: var(--bad); }
+.followup { border-left: 4px solid var(--sun); }
+
+/* Ask */
+.chat { display: flex; flex-direction: column; gap: 12px; min-height: 200px; }
+.me { align-self: flex-end; background: var(--plum); color: var(--bg); padding: 10px 14px; border-radius: 14px 4px 14px 14px; max-width: 80%; }
+.suggest { display: flex; gap: 6px; flex-wrap: wrap; }
+.suggest button { border: 1px dashed var(--plum); color: var(--plum); background: transparent; border-radius: 999px; padding: 5px 12px; font: 600 .85rem var(--body); cursor: pointer; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.seg label { position: relative; text-align: center; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px; font-weight: 700; cursor: pointer; color: var(--muted); }
+.seg input { position: absolute; opacity: 0; }
+.seg label:has(input:checked) { background: var(--plum); border-color: var(--plum); color: var(--bg); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid2 .field { max-width: none; }
+input[type=time] { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; }
+.routine { display: grid; grid-template-columns: 8.5rem 7.5rem minmax(0, 1fr); gap: 8px 10px; align-items: center; }
+.tog { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: .92rem; }
+.tog input { width: 18px; height: 18px; accent-color: var(--plum); }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } .routine { grid-template-columns: 1fr 1fr; } .routine input[type=text] { grid-column: 1 / -1; margin-bottom: 8px; } }
+.final { color: var(--good); font-weight: 700; font-size: .88rem; }
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.timeline li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.timeline li:first-child { border-top: 0; }
+.timeline time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--plum); }
+.timeline li.mom time { color: var(--muted); }
+.heads { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 8px; }
+.textif { background: var(--bad-soft); color: var(--bad); padding: 8px 12px; border-radius: 10px; font-size: .9rem; }
+.signin h2 { margin: 0 0 4px; }
+.signin .code { letter-spacing: .4em; font-size: 1.2rem; font-weight: 700; }
+.whoami { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.mysettings { grid-column: 1 / -1; }
+.mysettings summary { cursor: pointer; color: var(--plum); font-weight: 600; font-size: .9rem; }
+.mysettings label { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: .92rem; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; }
+.returning { width: 100%; text-align: center; }
+.returning p { margin: 0; color: var(--muted); }
+.returning .panel { text-align: left; margin-top: 10px; }
+.linkbtn.strong { color: var(--plum); font-weight: 700; font-size: inherit; }
+.composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+/* Notes */
+.notes-list { display: flex; flex-direction: column; gap: 10px; padding-left: 1.2rem; margin: 0; }
+.verdict { background: var(--good-soft); border: 1px solid var(--good); border-radius: 14px; padding: 14px 16px; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.tbl { overflow-x: auto; }
+.risk { font-weight: 700; }
+.risk.h { color: var(--bad); } .risk.m { color: var(--warn); } .risk.l { color: var(--good); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+:root { --k0: #6b2f6a; --k1: #1f7a8c; --k2: #b5651d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k0: #d89ad6; --k1: #7cc7d6; --k2: #f0b54d; } }
+:root[data-theme="dark"] { --k0: #d89ad6; --k1: #7cc7d6; --k2: #f0b54d; }
+.kav { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; color: var(--bg); font-weight: 800; font-size: 11px; flex: 0 0 auto; vertical-align: middle; }
+.kav img { width: 100%; height: 100%; object-fit: cover; }
+.kc0 { background: var(--k0); } .kc1 { background: var(--k1); } .kc2 { background: var(--k2); }
+.ktag { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .88rem; padding: 2px 10px 2px 2px; border-radius: 999px; background: var(--plum-soft); margin-right: 4px; }
+.kidsfield { max-width: 460px; gap: 10px; }
+.kids { display: flex; flex-direction: column; gap: 10px; }
+.kidrow { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 32px; gap: 8px; align-items: center; }
+.kidrow select { padding: 10px 8px; }
+.kphoto { position: relative; cursor: pointer; display: block; width: 56px; height: 56px; }
+.kphoto input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.kcam { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; background: var(--sun); color: #2a2230; font-weight: 800; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+.xbtn { border: 0; background: transparent; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+.kidrow select { min-width: 0; }
+.kidtabs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kidtabs button { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 12px 3px 3px; font: 700 .9rem var(--body); cursor: pointer; }
+.kidtabs button[aria-pressed="true"] { border-color: var(--plum); background: var(--plum-soft); }
+.kroutines { display: flex; flex-direction: column; gap: 18px; }
+.kroutine { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.kroutine:first-child { border-top: 0; padding-top: 0; }
+.guess { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 800; color: var(--muted); margin-bottom: 2px; }
+.kidrow { grid-template-areas: "ph name name x" "ph age pro ."; }
+.kidrow .kphoto { grid-area: ph; } .kidrow [data-kname] { grid-area: name; } .kidrow [data-kage] { grid-area: age; } .kidrow [data-kpro] { grid-area: pro; } .kidrow .xbtn, .kidrow > span:last-child { grid-area: x; }
+.nudge { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-weight: 700; color: var(--plum); }
+.tally { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; border: 1.5px dashed var(--plum); }
+.tally p { margin: 0; }
+.meter { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--good); }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick button { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 600 .88rem var(--body); cursor: pointer; }
+.pick button[aria-pressed="true"] { background: var(--plum); border-color: var(--plum); color: var(--bg); }
+.detail { font-size: .75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.grid2 .wide { grid-column: 1 / -1; }
+.forecast { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--plum-soft); font-size: .92rem; }
+.forecast .big { font-family: var(--display); font-size: 1.4rem; font-weight: 800; color: var(--plum); }
+.forecast .muted { font-size: .8rem; }
+.qa { display: flex; flex-direction: column; gap: 8px; padding-block: 14px; border-top: 1px solid var(--line); }
+.qa:first-of-type { border-top: 0; }
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.people li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.apptitle { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 800; letter-spacing: -.02em; text-align: center; }
+.apptitle em { font-style: normal; color: var(--plum); }
+.steps-title { font-size: 1.35rem; margin-bottom: -12px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: .8rem; white-space: nowrap; }
+.pill.wait { background: var(--sun-soft); color: var(--warn); }
+.linkbox { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 10px 12px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.linkbox .muted { grid-column: 1 / -1; }
+.linkbox code { font-size: .9rem; overflow-wrap: anywhere; }
+.dadtext { align-self: flex-start; background: var(--line); border-radius: 14px 14px 14px 4px; padding: 8px 14px; font-weight: 700; }
+.kids-inline { display: flex; flex-wrap: wrap; gap: 4px; }
+.timeline .kav { margin-right: 2px; }
+#little th[scope=col] { white-space: nowrap; }
+</style>
+
+<div class="wrap">
+  <h1 class="apptitle">What would <em>Mom</em> do?</h1>
+  <div class="mockbar">
+    <span class="tag">Clickable mock · sample data</span>
+    <span class="muted">Answers and Mom's replies are simulated</span>
+  </div>
+
+  <div class="viewsw" role="tablist" aria-label="Who is using the app">
+    <button role="tab" id="vMom" aria-selected="true">Mom view</button>
+    <button role="tab" id="vCare" aria-selected="false">Dad / caregiver view</button>
+  </div>
+
+  <h2 class="steps-title" id="stepsTitle">6 steps to freedom <span aria-hidden="true">🕊️</span></h2>
+  <nav class="rail" id="rail" aria-label="6 steps to freedom">
+    <button data-go="home" data-v="mom">1 · Set up</button>
+    <button data-go="quiz" data-v="mom">2 · Questionnaire</button>
+    <button data-go="profile" data-v="mom">3 · Your profile</button>
+    <button data-go="check" data-v="mom">4 · Accuracy check</button>
+    <button data-go="handoff" data-v="mom">5 · Today's handoff</button>
+    <button data-go="save" data-v="mom">6 · Save &amp; share</button>
+    <button data-go="ask" data-v="care">Today + Ask Mom</button>
+    <button data-go="notes" class="notes">Concept notes</button>
+  </nav>
+
+  <!-- 1 HOME -->
+  <section class="screen" id="home">
+    <div class="hero">
+      <label class="photo" id="photoBox" aria-label="Upload a photo of Mom">
+        <span id="photoHint"><span class="plus">+</span>Add Mom's photo</span>
+        <input type="file" id="photoInput" accept="image/*">
+      </label>
+      <p class="sub">Mom, tell us the little things only you know, like layers, food, baths and naps, and how you parent. Then Dad or any caregiver can ask what you would do, without calling you.</p>
+      <div class="returning" id="returning">
+        <p id="retAsk">Already set up? <button class="linkbtn strong" id="retOpen" type="button">Sign in</button></p>
+        <div class="panel signin" id="retPanel" hidden>
+          <h3>Welcome back</h3>
+          <div id="retStep1">
+            <div class="field" style="max-width:none"><label for="rEmail">Your email</label><input type="text" inputmode="email" id="rEmail" value="mom@example.com" autocomplete="email"></div>
+            <div class="row"><button class="btn" id="retSend" type="button">Email me a code</button></div>
+          </div>
+          <div id="retStep2" hidden>
+            <div class="field" style="max-width:none"><label for="rCode">Enter the 6-digit code sent to <span id="rTo"></span></label><input type="text" id="rCode" inputmode="numeric" maxlength="6" value="615204" autocomplete="one-time-code" class="code"></div>
+            <p class="muted" style="font-size:.85rem">Sample code for the mock. Any 6 digits work.</p>
+            <div class="row"><button class="btn" id="retIn" type="button">Sign in</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="field kidsfield">
+        <label>Your kids</label>
+        <span class="muted" style="font-size:.85rem">Tap a circle to add their photo. Each child gets their own routine, little-things answers and Dad questions for their age.</span>
+        <div id="kidsList" class="kids"></div>
+        <button class="btn ghost" id="addKid" type="button">+ Add another child</button>
+      </div>
+      <div class="lens" role="radiogroup" aria-label="Questionnaire length">
+        <label><input type="radio" name="len" value="quick" id="lenQuick"><b>Quick · 5 min</b><span>The core questions. Good enough to get started.</span></label>
+        <label><input type="radio" name="len" value="full" id="lenFull" checked><b>Full · 10 min</b><span class="rec">More accurate</span><span>Every question. Mom gets it right sooner in the accuracy check.</span></label>
+      </div>
+      <p class="muted" style="font-size:.88rem;max-width:46ch">Taking the 10-minute version increases accuracy. You can start quick and finish the rest later.</p>
+    </div>
+    <div class="how">
+      <h3>How it works</h3>
+      <ul>
+        <li><b>5 or 10 min</b><span>Answer the questionnaire, built on the PSDQ, the Alabama Parenting Questionnaire and emotion-coaching research.</span></li>
+        <li><b>100%</b><span>Rate how your agent answers real scenarios. If it doesn't sound like you yet, you get follow-ups until it does.</span></li>
+        <li><b>0</b><span>Calls you get from Dad or the sitter asking what to do. They ask your agent instead.</span></li>
+      </ul>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn" data-go="quiz">Start the questionnaire</button></div>
+  </section>
+
+  <!-- 2 QUESTIONNAIRE -->
+  <section class="screen" id="quiz" hidden>
+    <div>
+      <p class="eyebrow">Step 2 of 6 · <span id="lenLabel">Full · 10 min</span> · Section <span id="secNum">1</span> of <span id="secTot">6</span></p>
+      <h2 id="secTitle"></h2>
+      <p class="muted" id="secDesc"></p>
+    </div>
+    <div class="progress"><i id="prog" style="width:25%"></i></div>
+    <div class="perk" id="perk"><span class="perk-label">Your prize</span><span id="perkText"></span></div>
+    <p class="example">Example answers are filled in so you can click straight through.</p>
+    <p class="example" id="quickNote" hidden>You're on the 5-minute version. The 10-minute version increases accuracy. <button class="linkbtn" id="goFull">Switch to full</button></p>
+    <div class="kidtabs" id="kidTabs" hidden></div>
+    <div class="panel" id="qPanel"></div>
+    <div class="row">
+      <button class="btn ghost" id="prevSec">Back</button>
+      <button class="btn" id="nextSec">Next section</button>
+    </div>
+  </section>
+
+  <!-- 3 PROFILE -->
+  <section class="screen" id="profile" hidden>
+    <div class="panel">
+      <div class="style-card">
+        <div class="mini-photo" data-avatar>M</div>
+        <div>
+          <p class="eyebrow">Your parenting style</p>
+          <div class="style-name" id="styleName">Authoritative</div>
+          <p class="muted" id="styleDesc"></p>
+        </div>
+      </div>
+      <p class="example" id="profQuick" hidden>Built from the 5-minute version. Answer the remaining questions to make your profile more accurate. <button class="linkbtn" data-full>Finish the full version</button></p>
+    </div>
+    <div class="panel">
+      <h3>Where you land</h3>
+      <p class="muted">Baumrind's model places a parent on two axes: how warm and responsive you are, and how many rules and expectations you set.</p>
+      <div class="quad" id="quad">
+        <div data-s="Authoritarian"><b>Authoritarian</b><span>High rules, low warmth</span></div>
+        <div data-s="Authoritative"><b>Authoritative</b><span>High rules, high warmth</span></div>
+        <div data-s="Uninvolved"><b>Uninvolved</b><span>Low rules, low warmth</span></div>
+        <div data-s="Permissive"><b>Permissive</b><span>Low rules, high warmth</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Your scores</h3>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="panel">
+      <h3>Mom-isms</h3>
+      <p class="muted">The things you always say. Your agent uses these so it sounds like you.</p>
+      <div class="chips" id="isms"></div>
+    </div>
+    <div class="panel">
+      <h3>The little things</h3>
+      <p class="muted">Dad sees these in his game plan, so he doesn't have to ask.</p>
+      <div class="tbl"><table id="little"></table></div>
+    </div>
+    <div class="row"><button class="btn" data-go="check">Check accuracy</button></div>
+  </section>
+
+  <!-- 4 ACCURACY CHECK -->
+  <section class="screen" id="check" hidden>
+    <div>
+      <p class="eyebrow">Step 4 of 6 · Round <span id="round">1</span> · For: <span id="ageLabel"></span></p>
+      <h2>Would you say the same?</h2>
+      <p class="muted">Weird stuff nobody plans for. Your agent guesses what you'd say. Tell it if it got your point of view right, so it can handle the next weird thing too. Only "Same as me" counts toward 100%.</p>
+    </div>
+    <div class="perk"><span class="perk-label">The prize</span><span>Hit 100% and your phone stays quiet all night. More drinks, more time out, more peace. 📵🍹</span>
+    </div>
+    <div class="panel" id="scenarios"></div>
+    <div class="panel" id="scorePanel" hidden></div>
+    <div class="row"><button class="btn" id="scoreBtn" disabled>Score this round</button></div>
+    <p class="muted" style="font-size:.85rem">Grade every answer to score the round. Each new round brings brand-new situations. You'll never see the same one twice.</p>
+  </section>
+
+  <!-- 5 ASK -->
+  <!-- SAVE & SHARE (Mom) -->
+  <section class="screen" id="save" hidden>
+    <div>
+      <p class="eyebrow">Step 6 · Once, then you're free</p>
+      <h2>Save your profile, then share it</h2>
+      <p class="muted">Your answers stay yours. Come back anytime to edit them, and the people you share with always see the latest.</p>
+    </div>
+    <div class="panel" id="acct">
+      <h3>Save your profile</h3>
+      <div class="field" style="max-width:none"><label for="sEmail">Your email</label><input type="text" inputmode="email" id="sEmail" value="mom@example.com" autocomplete="email"></div>
+      <p class="muted" style="font-size:.85rem">We'll email you a sign-in code. No password to remember.</p>
+      <div class="row"><button class="btn" id="saveBtn" type="button">Save my profile</button></div>
+    </div>
+    <div class="panel" id="acctDone" hidden>
+      <div class="row"><span class="pill pass">Saved</span><span id="savedAs"></span></div>
+      <p class="muted">Edit your answers, kids or Q&amp;A anytime from this app. Changes reach everyone you share with right away.</p>
+    </div>
+    <div class="panel" id="sharePanel">
+      <h3>Share with Dad or a caregiver</h3>
+      <p class="muted">They get the game plan and Ask Mom. They never see your questionnaire answers or your scores.</p>
+      <div class="grid2">
+        <div class="field"><label for="shName">Name</label><input type="text" id="shName" value="Dad"></div>
+        <div class="field"><label for="shRole">They are</label><select id="shRole"><option>Partner</option><option>Grandparent</option><option>Babysitter</option><option>Other caregiver</option></select></div>
+        <div class="field wide"><label for="shContact">Phone or email</label><input type="text" id="shContact" value="(555) 010-2234"></div>
+      </div>
+      <div class="row"><button class="btn" id="inviteBtn" type="button">Send invite</button></div>
+      <ul class="people" id="people"></ul>
+      <div class="linkbox"><span class="muted" style="font-size:.8rem">Or copy a link</span><code id="shareLink">wwmd.example/join/niko-max-7f3k</code><button class="btn ghost" id="copyLink" type="button">Copy</button></div>
+      <p class="muted" style="font-size:.8rem">Sample link for the mock. It doesn't open anything yet.</p>
+    </div>
+    <div class="row"><button class="btn" data-go="ask">See what Dad sees</button></div>
+  </section>
+
+  <!-- HANDOFF (Mom) -->
+  <section class="screen" id="handoff" hidden>
+    <div>
+      <p class="eyebrow">Step 5 · Do this each time you head out</p>
+      <h2>Set up your mom replacement for success</h2>
+      <p class="muted">Tell us the plan. Whoever's in charge gets one schedule for all your kids, a short list of what's new today, and answers to what they'll probably ask.</p>
+    </div>
+    <div class="panel">
+      <div class="seg" role="radiogroup" aria-label="Day or night">
+        <label><input type="radio" name="hKind" value="day" id="hDay" checked>Day out</label>
+        <label><input type="radio" name="hKind" value="night" id="hNight">Night out</label>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="hWith">Who's in charge?</label><input type="text" id="hWith" value="Dad"></div>
+        <div class="field"><label for="hLeave">You leave at</label><input type="time" id="hLeave" value="12:00"></div>
+        <div class="field"><label for="hBack">You're back around</label><input type="time" id="hBack" value="21:30"></div>
+        <div class="field wide"><label for="hWhere">Where are the kids?</label><input type="text" id="hWhere" value="Home, San Jose, CA" placeholder="Home, Grandma's, the park…"></div>
+        <div class="forecast wide" id="forecast" aria-live="polite"></div>
+        <input type="hidden" id="hTemp" value="58"><input type="hidden" id="hSky" value="Sunny">
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Routine while you're out</h3>
+      <p class="muted">Each child's routine starts from their age. Change anything.</p>
+      <div id="routines" class="kroutines"></div>
+    </div>
+    <div class="panel">
+      <div class="field" style="max-width:none"><label for="hNotes">Anything different today?</label><textarea id="hNotes">Niko is teething, frozen washcloth helps. Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
+      <div class="field" style="max-width:none"><label for="hNoText">Text me only if</label><input type="text" id="hNoText" value="fever over 101, an injury, or someone won't settle after 30 minutes"></div>
+    </div>
+    <p class="example">Example plan filled in.</p>
+    <div class="row"><button class="btn" id="sendHandoff" data-go="save">Next: save &amp; share</button><span id="sentNote" hidden></span></div>
+  </section>
+
+  <section class="screen" id="ask" hidden>
+    <!-- Caregiver sign-in (visual only) -->
+    <div class="panel signin" id="careLogin">
+      <p class="eyebrow">You're invited</p>
+      <h2><span data-name>Mom</span> invited you to help with <span id="loginKids">the kids</span></h2>
+      <p class="muted">Sign in to see today's game plan and Ask <span data-name>Mom</span>. No password, just a code.</p>
+      <div id="loginStep1">
+        <div class="field" style="max-width:none"><label for="cPhone">Your phone or email</label><input type="text" id="cPhone" value="(555) 010-2234" autocomplete="tel"></div>
+        <p class="muted" style="font-size:.85rem">Use the one <span data-name>Mom</span> invited.</p>
+        <div class="row"><button class="btn" id="sendCode" type="button">Text me a code</button></div>
+      </div>
+      <div id="loginStep2" hidden>
+        <div class="field" style="max-width:none"><label for="cCode">Enter the 6-digit code sent to <span id="codeTo"></span></label><input type="text" id="cCode" inputmode="numeric" maxlength="6" value="482913" autocomplete="one-time-code" class="code"></div>
+        <p class="muted" style="font-size:.85rem">Sample code for the mock. Any 6 digits work.</p>
+        <div class="row"><button class="btn" id="signIn" type="button">Sign in</button></div>
+      </div>
+    </div>
+    <div class="whoami" id="whoami" hidden>
+      <span class="kav kc1" id="meAv">D</span>
+      <span><b id="meName">Dad</b> <span class="muted">· signed in as a caregiver</span></span>
+      <details class="mysettings"><summary>Your settings</summary>
+        <label><input type="checkbox" checked><span>Tell me when <span data-name>Mom</span> posts a new handoff</span></label>
+        <label><input type="checkbox" checked><span>Remind me 10 minutes before naps, meals and baths</span></label>
+        <label><input type="checkbox"><span>Save my Ask <span data-name>Mom</span> history</span></label>
+        <p class="muted" style="font-size:.8rem">These are just yours. Nothing here changes <span data-name>Mom</span>'s profile.</p>
+        <button class="linkbtn" id="signOut" type="button">Sign out</button>
+      </details>
+    </div>
+    <div class="panel" id="plan"></div>
+    <div class="row">
+      <div>
+        <h2>Ask <span data-name>Mom</span></h2>
+        <p class="muted">Mom-checked answers when she's covered it. 80% sure is enough to act. Anything else gets the safe call.</p>
+      </div>
+    </div>
+    <div class="panel chat" id="chat"></div>
+    <div class="suggest" id="suggest"></div>
+    <form class="composer" id="composer">
+      <input type="text" id="askInput" placeholder="What's going on?">
+      <button class="btn" type="submit">Ask</button>
+    </form>
+    <div class="panel" id="headsUp"></div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="screen" id="notes" hidden>
+    <div>
+      <p class="eyebrow">Vetting</p>
+      <h2>Concept notes</h2>
+    </div>
+    <div class="panel">
+      <h3>Product goal: no weaponized incompetence</h3>
+      <p>The app helps the caregiver do the job, not hand it back to Mom.</p>
+      <ul class="heads">
+        <li>Answers are decisive and put the caregiver in charge: a specific action plus Mom's consequence. Never “ask me later.”</li>
+        <li>If the game plan already covers it, the answer says so: “It's in the plan above. You've got this.”</li>
+        <li>Repeat questions get called out: “You already asked this one.”</li>
+      </ul>
+    </div>
+    <div class="verdict"><b>Verdict: buildable, with three changes.</b> The science holds up and the loop is sound. Mom answers the questionnaire and grades her own agent, so 100% is checked against Mom herself. Grade on a 3-point scale, and add Mom-isms so the agent sounds like her. Caregivers only ask questions.</div>
+
+    <div class="panel">
+      <h3>Science behind the questionnaire</h3>
+      <div class="tbl"><table>
+        <tr><th>Framework</th><th>What it tells us about Mom</th></tr>
+        <tr><td>Baumrind / Maccoby &amp; Martin parenting styles</td><td>The headline style: authoritative, authoritarian, permissive or uninvolved, from warmth × demands.</td></tr>
+        <tr><td>PSDQ (Robinson et al., 1995; 32-item short form 2001)</td><td>Validated items that score those three main styles. Our core item bank.</td></tr>
+        <tr><td>Alabama Parenting Questionnaire</td><td>Day-to-day discipline: involvement, praise, monitoring, consistency, physical punishment.</td></tr>
+        <tr><td>Gottman's emotion coaching</td><td>How she handles big feelings: coach, dismiss, disapprove or let it ride.</td></tr>
+        <tr><td>Barber's psychological control vs. autonomy support</td><td>Whether she uses guilt and withdrawal, or lets kids make their own calls.</td></tr>
+      </table></div>
+    </div>
+
+    <div class="panel">
+      <h3>Risks and how the mock handles them</h3>
+      <div class="tbl"><table>
+        <tr><th>Risk</th><th>Level</th><th>Fix</th></tr>
+        <tr><td>Mom has to spend 5 to 10 minutes once, plus the accuracy check.</td><td class="risk l">Low</td><td>A quick 5-minute version exists. After setup, caregivers never need to bother her.</td></tr>
+        <tr><td>"Correct" is fuzzy. A yes/no grade fails good-but-not-exact answers and could loop forever.</td><td class="risk h">High</td><td>Three grades (That's me / Close / Not me). Only "That's me" counts. Each miss creates targeted follow-ups. Cap at 3 rounds, then Mom writes what she'd really say.</td></tr>
+        <tr><td>Safety fallback answers (head bumps, swallowed objects, fever) are medical guidance.</td><td class="risk h">High</td><td>Have a pediatric source review every safety answer before launch, always route emergencies to 911 or Poison Control, and say clearly that it isn't medical advice.</td></tr>
+        <tr><td>Passing the same scenarios twice proves memory, not accuracy.</td><td class="risk m">Medium</td><td>Each round uses fresh scenarios from the same categories.</td></tr>
+        <tr><td>Self-report bias: parents rate themselves a bit kinder than they act.</td><td class="risk m">Medium</td><td>The scenario check catches gaps, since Mom grades concrete answers, not abstract traits. Present results as a profile, not a diagnosis.</td></tr>
+        <tr><td>Item licensing. PSDQ and APQ are free for research; commercial reuse of exact wording is unclear.</td><td class="risk m">Medium</td><td>Adapt items in our own words, cite the source, check licensing before launch.</td></tr>
+        <tr><td>Style scores alone sound generic.</td><td class="risk l">Low</td><td>Collect Mom-isms, values and culture as free text, used for voice.</td></tr>
+        <tr><td>Sensitive use: Mom may have passed away; advice could touch safety or health.</td><td class="risk m">Medium</td><td>Gentle copy, photo stays private, and the agent hands off to real help for emergencies, medical or abuse topics.</td></tr>
+      </table></div>
+    </div>
+
+    <div class="panel">
+      <h3>Suggested tweaks</h3>
+      <ol class="notes-list">
+        <li>Ask who is answering (child, partner, sibling) so wording fits.</li>
+        <li>Add age bands to scenarios (toddler, school age, teen). Mom may parent differently at each.</li>
+        <li>Let Mom's answers explain the "why" in one line, so you learn her reasoning, not only the verdict.</li>
+        <li>Allow more than one profile later (Mom, Grandma, Dad).</li>
+      </ol>
+    </div>
+    <div class="row"><button class="btn" data-go="home">Back to the mock</button></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const lines = v => String(v || "").split("\n").map(s => s.trim()).filter(Boolean);
+
+  // ---------- data ----------
+  const AGES = { toddler: "Toddler (1–3)", preschool: "Preschooler (4–5)", school: "School age (6–12)", teen: "Teen (13–17)" };
+  const AGE_ORDER = ["toddler", "preschool", "school", "teen"];
+  const LITTLE = {
+    toddler: { k_temp: "Runs cold. Always one more layer than you think.", k_layers: "70°F and up: t-shirt. 60s: long sleeves. 45 to 60: fleece. Under 45: winter coat, hat and mittens. Rain: rain jacket and boots.", k_meals: "Mac and cheese with peas\nBean and cheese quesadilla\nScrambled eggs and toast", k_snacks: "Apple slices, cheese stick, Goldfish", k_avoid: "No nuts (allergy). One cup of juice a day, max.", k_bath: "Every other night, after dinner. Skip it if it's past 7:30 or they're overtired. A washcloth wipe-down is fine.", k_sleep: "Sleep sack, white noise on, door open a crack", k_comfort: "Bunny, a back rub, and singing You Are My Sunshine", k_sick: "Take their temperature first. Children's Tylenol is in the top cabinet, dose is on the box by weight. Call me if it's over 101." },
+    preschool: { k_temp: "Runs cold. Hates hats, so hood up instead.", k_layers: "70°F and up: t-shirt. 60s: long sleeves. 45 to 60: fleece. Under 45: puffy coat and mittens. Rain: rain boots.", k_meals: "Chicken nuggets and carrots\nPasta with butter\nPancakes for dinner is allowed", k_snacks: "Yogurt pouch, banana, pretzels", k_avoid: "No candy after 4.", k_bath: "Every night, bubbles are a treat. Skip if past 8.", k_sleep: "Night light on, two books, door open a crack", k_comfort: "Her blankie and a cup of water", k_sick: "Temperature first. Fever over 101 means call me." },
+    school: { k_temp: "Runs warm. Will say he's not cold. He is a little cold.", k_layers: "60s and up: t-shirt and a hoodie in the bag. 45 to 60: hoodie on. Under 45: real coat, no arguing.", k_meals: "Tacos\nGrilled cheese and tomato soup\nLeftover pizza is fine", k_snacks: "Granola bar, apple, popcorn", k_avoid: "No soda. Dessert only if he ate dinner.", k_bath: "Shower every other night. Tonight is a shower night.", k_sleep: "One chapter of his book, lights out by 8:45", k_comfort: "Space first, then a snack and a joke", k_sick: "If he says his stomach hurts, check if he's worried about school first. Fever means call me." },
+    teen: { k_temp: "Will never wear a coat. Make sure one's in the car.", k_layers: "Under 50: coat in the car at least.", k_meals: "Anything with rice\nFrozen dumplings\nPizza night is fine", k_snacks: "Whatever's in the pantry, not the cookies for the bake sale", k_avoid: "No energy drinks.", k_bath: "Their call.", k_sleep: "Phone charges in the kitchen", k_comfort: "Food and no questions", k_sick: "Advil is fine. Fever over 101, call me." }
+  };
+  const copy = o => JSON.parse(JSON.stringify(o));
+  let kidSeq = 3;
+  const state = {
+    photo: "", name: "Mom", len: "full", sec: 0, kidTab: 0, answers: {}, round: 1, grades: {}, handoff: null, pending: null,
+    kids: [
+      { id: "k1", name: "Niko", age: "toddler", pro: "they", photo: null, a: copy(LITTLE.toddler) },
+      { id: "k2", name: "Max", age: "school", pro: "he", photo: null, a: copy(LITTLE.school) }
+    ]
+  };
+  const kidName = k => esc(k.name || "your child");
+  const PRO = { he: { s: "he", o: "him", p: "his", r: "himself" }, she: { s: "she", o: "her", p: "her", r: "herself" } };
+  const VERB = { " don't": " doesn't", " want": " wants", " ask": " asks", " have": " has", " are": " is", " were": " was", " seem": " seems", " need": " needs", " feel": " feels", " fight": " fights", " refuse": " refuses", " know": " knows", " tell": " tells", " see": " sees", " clean": " cleans", " help": " helps", " get": " gets", " go": " goes", " say": " says", " like": " likes", " miss": " misses", "'re": "'s", "'ve": "'s" };
+  function pron(kid, str) {
+    if (!str || !kid || !PRO[kid.pro]) return str;
+    const P = PRO[kid.pro], cap = w => w[0].toUpperCase() + w.slice(1);
+    return String(str).replace(/\b(they|They)( don't| want| ask| have| are| were| seem| need| feel| fight| refuse| know| tell| see| clean| help| get| go| say| like| miss|'re|'ve)?\b/g, (m, t, v) => (t === "They" ? cap(P.s) : P.s) + (v ? VERB[v] : ""))
+      .replace(/\bthemselves\b/g, P.r).replace(/\bthem\b/g, P.o).replace(/\btheir\b/g, P.p).replace(/\bTheir\b/g, cap(P.p));
+  }
+  const byName = k => state.kids.find(x => kidName(x) === k);
+  function kidAv(k, size) {
+    const i = state.kids.indexOf(k);
+    return '<span class="kav kc' + (i % 3) + '"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * .45) + 'px"' : "") + '>' + (k.photo ? '<img alt="" src="' + k.photo + '">' : esc((k.name || "?")[0].toUpperCase())) + '</span>';
+  }
+  const kidTag = k => '<span class="ktag">' + kidAv(k) + kidName(k) + '</span>';
+
+  // ---------- navigation ----------
+  const screens = ["home", "quiz", "profile", "check", "save", "handoff", "ask", "notes"];
+  function setView(v) {
+    $("#vMom").setAttribute("aria-selected", String(v === "mom"));
+    $("#vCare").setAttribute("aria-selected", String(v !== "mom"));
+    $$("#rail button").forEach(b => { b.hidden = !!b.dataset.v && b.dataset.v !== v; });
+    $("#stepsTitle").hidden = v !== "mom";
+  }
+  $("#vMom").onclick = () => go("home");
+  $("#vCare").onclick = () => go("ask");
+  function go(id) {
+    if (!screens.includes(id)) id = "home";
+    if (id === "ask") setView("care"); else if (id !== "notes") setView("mom");
+    screens.forEach(s => { $("#" + s).hidden = s !== id; });
+    $$("#rail button").forEach(b => b.setAttribute("aria-current", String(b.dataset.go === id)));
+    if (id === "home") renderKids();
+    if (id === "quiz") renderSection();
+    if (id === "profile") renderProfile();
+    if (id === "check") renderCheck();
+    if (id === "ask") { paintCareLogin(); if (state.careIn) renderAsk(); }
+    if (id === "handoff") { $("#sentNote").hidden = true; buildRoutines(); lookupForecast(); }
+    if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+  window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+  // ---------- photos + name ----------
+  function readPhoto(file, done) { if (!file) return; const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(file); }
+  $("#photoInput").addEventListener("change", e => readPhoto(e.target.files[0], url => { state.photo = url; paintMomPhoto(); paintAvatars(); }));
+  function paintMomPhoto() { if (state.photo) { $("#photoBox").classList.add("has"); $("#photoHint").innerHTML = '<img alt="Mom" src="' + state.photo + '">'; } }
+  if ($("#momName")) $("#momName").addEventListener("input", e => { state.name = e.target.value.trim() || "Mom"; $$("[data-name]").forEach(n => n.textContent = state.name); paintAvatars(); });
+  function paintAvatars() { $$("[data-avatar], .av").forEach(a => { a.innerHTML = state.photo ? '<img alt="" src="' + state.photo + '">' : esc(state.name[0].toUpperCase()); }); }
+
+  // ---------- kids ----------
+  function renderKids() {
+    $("#kidsList").innerHTML = state.kids.map((k, i) =>
+      '<div class="kidrow" data-i="' + i + '">' +
+      '<label class="kphoto" aria-label="Add a photo of ' + kidName(k) + '">' + kidAv(k, 56) + '<input type="file" accept="image/*" data-kphoto="' + i + '"><span class="kcam">+</span></label>' +
+      '<input type="text" data-kname="' + i + '" value="' + kidName(k) + '" aria-label="Child\'s name">' +
+      '<select data-kage="' + i + '" aria-label="' + kidName(k) + '\'s age">' + AGE_ORDER.map(a => '<option value="' + a + '"' + (a === k.age ? " selected" : "") + '>' + { toddler: "Age 1\u20133", preschool: "Age 4\u20135", school: "Age 6\u201312", teen: "Age 13\u201317" }[a] + '</option>').join("") + '</select>' +
+      '<select data-kpro="' + i + '" aria-label="' + kidName(k) + '\'s pronouns">' + [["she", "She / her"], ["he", "He / him"], ["they", "They / them"]].map(o => '<option value="' + o[0] + '"' + (o[0] === (k.pro || "they") ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select>' +
+      (state.kids.length > 1 ? '<button class="xbtn" type="button" data-kdel="' + i + '" aria-label="Remove ' + kidName(k) + '">×</button>' : '<span></span>') + '</div>').join("");
+  }
+  $("#kidsList").addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.kname != null) { state.kids[t.dataset.kname].name = t.value.trim(); const av = $('.kidrow[data-i="' + t.dataset.kname + '"] .kav'); if (av && !state.kids[t.dataset.kname].photo) av.textContent = (t.value.trim() || "?")[0].toUpperCase(); state.handoff = null; }
+  });
+  $("#kidsList").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.kage != null) { const k = state.kids[t.dataset.kage]; k.age = t.value; k.a = copy(LITTLE[t.value]); state.handoff = null; resetRound(); }
+    if (t.dataset.kpro != null) { state.kids[t.dataset.kpro].pro = t.value; state.handoff = null; }
+    if (t.dataset.kphoto != null) readPhoto(t.files[0], url => { state.kids[t.dataset.kphoto].photo = url; renderKids(); });
+  });
+  $("#kidsList").addEventListener("click", e => {
+    const b = e.target.closest("[data-kdel]"); if (!b) return;
+    state.kids.splice(+b.dataset.kdel, 1); state.kidTab = 0; state.handoff = null; resetRound(); renderKids();
+  });
+  $("#addKid").onclick = () => {
+    state.kids.push({ id: "k" + kidSeq++, name: "", age: "preschool", pro: "they", photo: null, a: copy(LITTLE.preschool) });
+    state.handoff = null; resetRound(); renderKids();
+    const inputs = $$("#kidsList [data-kname]"); inputs[inputs.length - 1].focus();
+  };
+
+  // ---------- questionnaire ----------
+  const LIK = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+  const sections = [
+    { kid: true, title: "Clothes and food", desc: "The small stuff only you know. This is what Dad asks about most.", items: [
+      { q: 1, id: "k_temp", line: true, src: "Clothes", t: k => "Does " + k + " run warm or cold?" },
+      { q: 1, id: "k_layers", src: "Clothes", t: k => "Your layering rule for " + k },
+      { q: 1, id: "k_meals", src: "Food", t: k => "Go-to meals " + k + " always eats" },
+      { id: "k_snacks", line: true, src: "Food", t: k => k + "'s go-to snacks" },
+      { q: 1, id: "k_avoid", line: true, src: "Food", t: k => "Allergies or foods to avoid" }
+    ]},
+    { kid: true, title: "Bath, sleep and feeling okay", desc: "The calls Dad makes in the moment.", items: [
+      { q: 1, id: "k_bath", src: "Bath", t: k => "When does " + k + " get a bath, and when is it okay to skip?" },
+      { id: "k_sleep", line: true, src: "Sleep", t: k => "What does " + k + " need to fall asleep?" },
+      { q: 1, id: "k_comfort", line: true, src: "Comfort", t: k => "What calms " + k + " down?" },
+      { id: "k_sick", src: "Health", t: k => "If " + k + " seems sick or hurt" }
+    ]},
+    { title: "Warmth and connection", desc: "How you show care and respond to your kids. Answered once for all your kids.", items: [
+      { q: 1, id: "w1", src: "PSDQ · Authoritative", t: "You comfort and show understanding when your child is upset.", ex: 5 },
+      { id: "w2", src: "PSDQ · Authoritative", t: "You give praise when your child behaves well.", ex: 4 },
+      { q: 1, id: "w3", src: "PSDQ · Authoritative", t: "You ask for your child's opinion when making family plans.", ex: 4 }
+    ]},
+    { title: "Rules and expectations", desc: "How you set limits and follow through.", items: [
+      { q: 1, id: "r1", src: "PSDQ · Authoritative", t: "You explain the reasons behind the rules you set.", ex: 5 },
+      { q: 1, id: "r2", src: "APQ · Inconsistent discipline", t: "You threaten a punishment and then don't follow through.", ex: 2 },
+      { id: "r3", src: "APQ · Monitoring", t: "You know where your kids are and who they're with.", ex: 5 }
+    ]},
+    { title: "Discipline in the moment", desc: "What happens when a child misbehaves.", items: [
+      { q: 1, id: "d1", src: "PSDQ · Authoritarian", t: "You yell or raise your voice when your child misbehaves.", ex: 2 },
+      { id: "d2", src: "PSDQ · Authoritarian", t: "You punish by taking privileges away with little explanation.", ex: 2 },
+      { q: 1, id: "d3", src: "PSDQ · Permissive", t: "You give in when your child throws a fit.", ex: 1 },
+      { q: 1, id: "con_hit", free: true, line: true, src: "Your consequences", t: "Hitting, kicking or biting a sibling", ex: "Straight to your room. No tablets for the rest of the day." },
+      { q: 1, id: "con_refuse", free: true, line: true, src: "Your consequences", t: "Refusing a bath, bed, dinner or homework", ex: "It happens anyway. Say it once, calmly, and walk them through it." },
+      { id: "con_listen", free: true, line: true, src: "Your consequences", t: "Not listening or talking back", ex: "One warning. Then screens are done for the night." }
+    ]},
+    { title: "Big feelings and your voice", desc: "How you handle emotions, plus what makes you sound like you.", items: [
+      { q: 1, id: "e1", src: "Gottman · Emotion coaching", t: "You treat a child's sadness or anger as a chance to talk and teach.", ex: 4 },
+      { id: "e2", src: "Barber · Psychological control", t: "You use guilt (\"after all I do for you\") to change behavior.", ex: 2 },
+      { q: 1, id: "isms", free: true, src: "Voice", t: "What do you always say?", ex: "Use your words.\nWe don't quit in the middle of a season.\nI'm not mad, I'm disappointed.\nGo outside and get some air." },
+      { id: "sib", free: true, src: "Siblings", t: "When more than one kid needs you at once, what do you do?", ex: "Youngest first, they can't calm down on their own yet. I tell the older one \"I see you, you're next\" and give them a job." }
+    ]}
+  ];
+  sections.push({ qa: true, title: "Your common Q&A", desc: "Questions you get asked all the time. Add your answer once, and Ask Mom uses it word for word.", items: [] });
+  state.qa = [
+    { q: "Can they have a sleepover?", a: "Only on weekends, and I need to know the parents first." },
+    { q: "Where's the Tylenol?", a: "Top cabinet, left of the sink. Dose is on the box by weight." },
+    { q: "Can friends come over?", a: "Yes if homework's done. Two friends max, and they stay downstairs." }
+  ];
+  sections.forEach(s => s.items.forEach(i => { if (!s.kid) state.answers[i.id] = i.ex; }));
+  // Tap-to-pick answers. Picking one adds it to the text field below, which stays editable for detail.
+  const OPTS = {
+    k_temp: ["Runs cold", "Runs warm", "Just right"],
+    k_layers: ["One more layer than me", "Coat under 50°F", "Hat and mittens under 40°F", "Rain boots when it's wet"],
+    k_meals: ["Mac and cheese", "Pasta", "Quesadilla", "Eggs and toast", "Chicken nuggets", "Tacos", "Grilled cheese", "Leftovers"],
+    k_snacks: ["Fruit", "Cheese stick", "Crackers", "Yogurt", "Granola bar", "Popcorn"],
+    k_avoid: ["Nut allergy", "Dairy-free", "Limit juice", "No soda", "No candy after 4"],
+    k_bath: ["Every night", "Every other night", "Skip if it's past bedtime", "A wipe-down is fine"],
+    k_sleep: ["Stuffed animal", "White noise", "Night light", "Door cracked", "Two books", "Sleep sack"],
+    k_comfort: ["Hugs", "Favorite toy", "Back rub", "A song", "Space, then talk", "A snack"],
+    k_sick: ["Temperature first", "Call me over 101", "Tylenol by weight", "Rest and fluids"],
+    con_hit: ["Go to your room", "No tablets", "Time-out", "Apologize first"],
+    con_refuse: ["It happens anyway", "One warning", "Lose screen time", "Do it together"],
+    con_listen: ["One warning", "Screens are done", "Early bedtime", "Time-out"],
+    isms: ["Use your words.", "Because I said so.", "I'm not mad, I'm disappointed.", "We don't quit in the middle."],
+    sib: ["Youngest first", "Separate them", "Give the older one a job", "Whoever's hurt first"]
+  };
+  const MULTILINE = { k_meals: 1, isms: 1 };
+  const hasOpt = (val, o) => String(val || "").toLowerCase().includes(o.toLowerCase());
+  // Options that can't both be true. Picking one swaps out the other in place.
+  const EXCL = { k_temp: ["Runs cold", "Runs warm", "Just right"], k_bath: ["Every night", "Every other night"] };
+  function togglePick(val, o, id) {
+    val = String(val || "");
+    if (EXCL[id] && EXCL[id].includes(o) && !hasOpt(val, o)) {
+      const other = EXCL[id].find(x => x !== o && hasOpt(val, x));
+      if (other) { const i = val.toLowerCase().indexOf(other.toLowerCase()); return val.slice(0, i) + o + val.slice(i + other.length); }
+    }
+    if (hasOpt(val, o)) {
+      const i = val.toLowerCase().indexOf(o.toLowerCase());
+      return (val.slice(0, i) + val.slice(i + o.length)).replace(/^[\s,.]+|[\s,]+$/g, "").replace(/(,\s*){2,}/g, ", ").replace(/\n{2,}/g, "\n");
+    }
+    if (!val.trim()) return o;
+    return MULTILINE[id] ? val.replace(/\s+$/, "") + "\n" + o : val.replace(/[\s.,]+$/, "") + ", " + o;
+  }
+  const perks = [
+    "Every answer here is one less “does she need a jacket?” text tonight. 🧥",
+    "Keep going. This is how you finish a drink while it's still cold. 🍸",
+    "Halfway. Picture a dinner where nobody asks where the wipes are. 🍝",
+    "Past halfway. You just earned a second drink. 🥂",
+    "Almost there. An extra hour out is basically yours. ⏰",
+    "Last one. Peace and quiet is on the other side of this button. 🧘‍♀️"
+  ];
+  function renderSection() {
+    const s = sections[state.sec], quick = state.len === "quick";
+    if (state.kidTab >= state.kids.length) state.kidTab = 0;
+    const kid = state.kids[state.kidTab];
+    $("#secNum").textContent = state.sec + 1;
+    $("#secTot").textContent = sections.length;
+    $("#secTitle").textContent = s.title;
+    $("#secDesc").textContent = s.desc;
+    $("#lenLabel").textContent = quick ? "Quick · 5 min" : "Full · 10 min";
+    $("#quickNote").hidden = !quick;
+    $("#prog").style.width = ((state.sec + 1) / sections.length * 100) + "%";
+    $("#perkText").textContent = perks[Math.min(state.sec, perks.length - 1)];
+    $("#kidTabs").hidden = !s.kid;
+    if (s.kid) $("#kidTabs").innerHTML = '<span class="muted">Answering for</span>' + state.kids.map((k, i) => '<button type="button" data-ktab="' + i + '" aria-pressed="' + (i === state.kidTab) + '">' + kidAv(k) + kidName(k) + '</button>').join("");
+    if (s.qa) { renderQA(); return finishSection(s); }
+    $("#qPanel").innerHTML = s.items.filter(i => !quick || i.q).map(i => {
+      const label = s.kid ? i.t(kidName(kid)) : i.t;
+      const val = s.kid ? kid.a[i.id] : state.answers[i.id];
+      if (s.kid || i.free) {
+        const field = i.line ? '<input type="text" data-free="' + i.id + '" id="q-' + i.id + '" value="' + esc(val) + '">' : '<textarea data-free="' + i.id + '" id="q-' + i.id + '">' + esc(val) + '</textarea>';
+        const chips = OPTS[i.id] ? '<div class="pick" role="group" aria-label="Quick answers">' + OPTS[i.id].map(o => '<button type="button" data-pick="' + i.id + '" aria-pressed="' + hasOpt(val, o) + '">' + esc(o) + '</button>').join("") + '</div>' : "";
+        return '<div class="q"><span class="src">' + i.src + '</span><label for="q-' + i.id + '"><b>' + label + '</b></label>' + chips + (chips ? '<span class="detail">Add detail (optional)</span>' : "") + field + '</div>';
+      }
+      return '<div class="q"><span class="src">' + i.src + '</span><b>' + label + '</b><div class="scale" role="radiogroup">' +
+        LIK.map((l, n) => '<label><input type="radio" name="q-' + i.id + '" value="' + (n + 1) + '"' + (val === n + 1 ? " checked" : "") + '>' + l + '</label>').join("") + '</div></div>';
+    }).join("");
+    $$("#qPanel input[type=radio]").forEach(r => r.addEventListener("change", () => { state.answers[r.name.slice(2)] = +r.value; }));
+    const save = f => { if (s.kid) kid.a[f.dataset.free] = f.value; else state.answers[f.dataset.free] = f.value; };
+    const syncChips = f => $$('#qPanel [data-pick="' + f.dataset.free + '"]').forEach(b => b.setAttribute("aria-pressed", String(hasOpt(f.value, b.textContent))));
+    $$("#qPanel [data-free]").forEach(f => f.addEventListener("input", () => { save(f); syncChips(f); }));
+    $$("#qPanel [data-pick]").forEach(b => b.addEventListener("click", () => {
+      const f = $("#q-" + b.dataset.pick);
+      f.value = togglePick(f.value, b.textContent, b.dataset.pick);
+      save(f); syncChips(f);
+    }));
+    finishSection(s);
+  }
+  function renderQA() {
+    $("#qPanel").innerHTML = '<p class="muted">Anything Dad or the sitter asks you over and over? Add it here.</p>' +
+      state.qa.map((x, i) => '<div class="qa" data-qa="' + i + '"><div class="field" style="max-width:none"><label for="qaq' + i + '">Question</label><input type="text" id="qaq' + i + '" data-qaq="' + i + '" value="' + esc(x.q) + '" placeholder="Can they have a sleepover?"></div>' +
+        '<div class="field" style="max-width:none"><label for="qaa' + i + '">Your answer</label><textarea id="qaa' + i + '" data-qaa="' + i + '" placeholder="How you\'d answer it">' + esc(x.a) + '</textarea></div>' +
+        '<button type="button" class="linkbtn" data-qadel="' + i + '">Remove</button></div>').join("") +
+      '<button type="button" class="btn ghost" id="addQA">+ Add a Q&amp;A</button>';
+    $$("#qPanel [data-qaq]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaq].q = el.value; }));
+    $$("#qPanel [data-qaa]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaa].a = el.value; }));
+    $$("#qPanel [data-qadel]").forEach(el => el.addEventListener("click", () => { state.qa.splice(+el.dataset.qadel, 1); renderQA(); }));
+    $("#addQA").onclick = () => { state.qa.push({ q: "", a: "" }); renderQA(); const qs = $$("#qPanel [data-qaq]"); qs[qs.length - 1].focus(); };
+  }
+  function finishSection(s) {
+    $("#prevSec").disabled = state.sec === 0 && state.kidTab === 0;
+    const moreKids = s.kid && state.kidTab < state.kids.length - 1;
+    $("#nextSec").textContent = moreKids ? "Next: " + (state.kids[state.kidTab + 1].name || "next child") : state.sec === sections.length - 1 ? "See your profile" : "Next section";
+  }
+  $("#kidTabs").addEventListener("click", e => { const b = e.target.closest("[data-ktab]"); if (b) { state.kidTab = +b.dataset.ktab; renderSection(); } });
+  $("#prevSec").onclick = () => {
+    if (sections[state.sec].kid && state.kidTab > 0) state.kidTab--;
+    else if (state.sec > 0) { state.sec--; state.kidTab = sections[state.sec].kid ? state.kids.length - 1 : 0; }
+    renderSection();
+  };
+  $("#nextSec").onclick = () => {
+    const s = sections[state.sec];
+    if (s.kid && state.kidTab < state.kids.length - 1) state.kidTab++;
+    else if (state.sec < sections.length - 1) { state.sec++; state.kidTab = 0; }
+    else return go("profile");
+    renderSection(); window.scrollTo(0, 0);
+  };
+  $$("input[name=len]").forEach(r => r.addEventListener("change", () => { state.len = r.value; }));
+  $("#goFull").onclick = () => { state.len = "full"; $("#lenFull").checked = true; renderSection(); };
+  document.addEventListener("click", e => { if (e.target.closest("[data-full]")) { state.len = "full"; $("#lenFull").checked = true; state.sec = 0; go("quiz"); } });
+
+  // ---------- profile ----------
+  const pct = v => Math.round((v - 1) / 4 * 100);
+  function profile() {
+    const a = state.answers;
+    const warmth = pct((a.w1 + a.w2 + a.e1) / 3), demand = pct((a.r1 + a.r3 + (6 - a.r2)) / 3), harsh = pct((a.d1 + a.d2 + a.e2) / 3);
+    let style;
+    if (warmth >= 50 && demand >= 50) style = harsh > 60 ? "Authoritarian" : "Authoritative";
+    else if (warmth < 50 && demand >= 50) style = "Authoritarian";
+    else style = warmth >= 50 ? "Permissive" : "Uninvolved";
+    return { warmth, demand, harsh, autonomy: pct(a.w3), coach: pct(a.e1), lenient: pct(a.d3), style };
+  }
+  const styleDesc = {
+    Authoritative: "Warm and firm. Sets clear rules, explains them, and listens. The style most linked to confident, well-adjusted kids.",
+    Authoritarian: "Firm and strict. Expects rules to be followed without much discussion.",
+    Permissive: "Warm and easygoing. Few rules, lots of freedom and affection.",
+    Uninvolved: "Hands-off. Few rules and less day-to-day involvement."
+  };
+  const isms = () => lines(state.answers.isms);
+  function renderProfile() {
+    const p = profile();
+    $("#styleName").textContent = p.style;
+    $("#styleDesc").textContent = styleDesc[p.style];
+    $("#profQuick").hidden = state.len !== "quick";
+    $$("#quad div").forEach(d => d.classList.toggle("on", d.dataset.s === p.style));
+    const rows = [["Warmth", p.warmth], ["Rules and follow-through", p.demand], ["Emotion coaching", p.coach], ["Lets kids decide", p.autonomy], ["Harsh discipline", p.harsh, 1], ["Gives in", p.lenient, 1]];
+    $("#bars").innerHTML = rows.map(r => '<div class="bar"><span>' + r[0] + '</span><div class="track"><div class="fill' + (r[2] ? " sun" : "") + '" style="width:' + r[1] + '%"></div></div><span>' + r[1] + '</span></div>').join("");
+    $("#isms").innerHTML = isms().map(m => '<span class="chip">“' + esc(m) + '”</span>').join("");
+    const f = [["Age", k => AGES[k.age]], ["Runs", k => k.a.k_temp], ["Layers", k => k.a.k_layers], ["Go-to meals", k => lines(k.a.k_meals).join(", ")], ["Snacks", k => k.a.k_snacks], ["Avoid", k => k.a.k_avoid], ["Bath", k => k.a.k_bath], ["Sleep", k => k.a.k_sleep], ["Comfort", k => k.a.k_comfort], ["Sick or hurt", k => k.a.k_sick]];
+    $("#little").innerHTML = '<tr><th></th>' + state.kids.map(k => '<th scope="col">' + kidTag(k) + '</th>').join("") + '</tr>' +
+      f.map(r => '<tr><th scope="row">' + r[0] + '</th>' + state.kids.map(k => '<td>' + esc(r[1](k) || "") + '</td>').join("") + '</tr>').join("");
+    paintAvatars();
+  }
+
+  // ---------- time helpers ----------
+  function t12(v) { if (!v) return ""; let [h, m] = v.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m).padStart(2, "0") + " " + ap; }
+  function shift(v, mins) { let [h, m] = v.split(":").map(Number); let t = (h * 60 + m + mins + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+  const toMin = v => { const [x, y] = v.split(":").map(Number); return x * 60 + y; };
+
+  // ---------- routine items (per age) ----------
+  const older = age => age === "school" || age === "teen";
+  const R = {
+    nap: { label: "Nap", tip: (x, k) => "Start winding down for " + k + "'s nap at " + t12(shift(x.at, -15)) + ". If " + k + " fights it, 20 minutes of quiet rest still counts.",
+      q: k => k + " won't nap. Now what?", re: /nap|tired/i, a: (x, k) => "Nap's at " + t12(x.at) + ", " + x.what + ". If " + k + " won't sleep, keep the room dark and let them rest quietly for 20 minutes. Don't let it run past " + t12(shift(x.at, 120)) + " or bedtime gets hard." },
+    quiet: { label: "Quiet time", tip: (x, k) => k + " doesn't nap anymore, but quiet time at " + t12(x.at) + " keeps the evening calm. Books or puzzles, no screens.",
+      q: k => k + " says quiet time is boring", re: /quiet|boring/i, a: (x, k) => k + " can pick books, puzzles or drawing. They don't have to sleep, just stay in their room. Set a timer so they can see the end." },
+    snack: { label: "Snack", tip: (x, k) => k + "'s snack at " + t12(x.at) + ": " + x.what + ". Nothing sweet, or dinner is a fight.",
+      q: k => "Can " + k + " have a cookie?", re: /snack|cookie|candy|treat/i, a: (x, k) => "Not before dinner. " + k + "'s snack is " + x.what + " at " + t12(x.at) + ". A cookie after dinner is fine if they ate." },
+    meal: { label: "Dinner", tip: (x, k, age) => older(age) ? "Dinner at " + t12(x.at) + ": " + x.what + ". Phones away at the table." : "At dinner: one bite to try, no dessert swap if " + k + " refuses.",
+      q: k => k + " won't eat dinner", re: /dinner|won.t eat/i, a: (x, k) => "One bite to try. If " + k + " doesn't like it, that's okay, but no swap for snacks. There's " + x.what + ". Kitchen's closed after dinner." },
+    bath: { label: "Bath", tip: (x, k) => k + "'s bath at " + t12(x.at) + ", " + x.what + ".", q: k => k + " is screaming about the bath", re: /screaming.*bath/i, a: (x, k) => "Skip the hair, make it fast. If it's a real meltdown, a washcloth wipe-down is fine tonight." },
+    homework: { label: "Homework", tip: (x, k, age) => k + "'s homework at " + t12(x.at) + ": " + x.what + ". " + (age === "teen" ? "Ask to see it, don't hover." : "Sit nearby, but let " + k + " do the work.") + " Screens come after.",
+      q: k => k + " says they don't have homework", re: /homework|school|study/i, a: (x, k) => "Ask to see the planner. If it really is done, great. If not, I'm not mad, I'm disappointed. It gets finished before any screens." },
+    screens: { label: "Screen time", tip: (x, k) => k + "'s screen time at " + t12(x.at) + ", " + x.what + ". Give a five-minute warning.",
+      q: k => k + " won't get off the iPad", re: /screen|ipad|game|tv|tablet/i, a: (x, k) => "The rule is " + x.what + ". Five-minute warning, then it's done. If " + k + " fights it, screens are off tomorrow too. Stay calm, don't argue." },
+    phone: { label: "Phones off", tip: (x, k) => k + "'s phone off at " + t12(x.at) + ": " + x.what + ". You can say “Mom's rule.”",
+      q: k => k + " wants to keep their phone tonight", re: /phone|social/i, a: (x, k) => "Mom's rule: " + x.what + ". I'm not trying to spy, I want them to sleep. " + k + " can make their case to me tomorrow." },
+    curfew: { label: "Home by", tip: (x, k) => k + " needs to be home by " + t12(x.at) + ". " + x.what + ".",
+      q: k => k + " wants to stay out later", re: /curfew|stay out|home by|later/i, a: (x, k) => "Home by " + t12(x.at) + ". If " + k + " wants later, they ask me ahead of time, not tonight. Late without a text means no plans next weekend." },
+    bed: { label: "Bedtime", tip: (x, k) => "Start " + k + "'s bedtime routine around " + t12(shift(x.at, -30)) + ": " + x.what + ".",
+      q: k => k + " won't go to bed", re: /bed|asleep/i, a: (x, k) => "Bedtime is " + t12(x.at) + ". Stay calm and name it: you miss Mommy. Then " + x.what + ", same as always. One hug, lights off, and walk them back with no big talk." }
+  };
+  Object.values(R).forEach(r => {
+    const t = r.tip, q = r.q, a = r.a;
+    r.tip = (x, k, age) => pron(byName(k), t(x, k, age));
+    r.q = k => pron(byName(k), q(k));
+    r.a = (x, k) => pron(byName(k), a(x, k));
+  });
+  const ROUTINES = {
+    toddler: [["nap", "13:00", "about 1.5 hours"], ["snack", "15:30", "apple slices and crackers"], ["meal", "17:30", "mac and cheese with peas"], ["bath", "18:30", "quick, no hair wash"], ["bed", "19:00", "2 books, bunny, white noise"]],
+    preschool: [["quiet", "13:30", "1 hour, books in room"], ["snack", "15:30", "yogurt or fruit"], ["meal", "17:30", "chicken nuggets and carrots"], ["bath", "18:45", "bubbles are okay"], ["bed", "19:30", "2 books, night light on"]],
+    school: [["homework", "16:00", "reading log and a math sheet"], ["screens", "17:00", "30 minutes max"], ["meal", "17:30", "tacos, already made"], ["bath", "19:30", "quick shower"], ["bed", "20:45", "one chapter, lights out"]],
+    teen: [["homework", "16:30", "check it's done before any plans"], ["meal", "18:30", "frozen dumplings"], ["curfew", "21:00", "texts when leaving a friend's"], ["phone", "22:00", "phone charges in the kitchen"]]
+  };
+  const HINT = { toddler: "Nap, snack, dinner, bath and an early bedtime.", preschool: "Quiet time instead of a nap, and a bedtime routine.", school: "Homework, screen limits and a school-night bedtime.", teen: "Homework, curfew and phone rules." };
+
+  // ---------- handoff ----------
+  let builtSig = null;
+  const sig = () => state.kids.map(k => k.id + k.age + k.name).join("|");
+  function buildRoutines(force) {
+    if (builtSig === sig() && !force) return;
+    builtSig = sig();
+    $("#routines").innerHTML = state.kids.map((k, i) =>
+      '<div class="kroutine"><div class="row">' + kidTag(k) + '<span class="muted">' + AGES[k.age] + ' · ' + HINT[k.age] + '</span></div><div class="routine">' +
+      ROUTINES[k.age].map(([key, at, what]) =>
+        '<label class="tog"><input type="checkbox" data-key="' + i + ':' + key + '" checked>' + R[key].label + '</label>' +
+        '<input type="time" data-at="' + i + ':' + key + '" value="' + at + '" aria-label="' + kidName(k) + ' ' + R[key].label + ' time">' +
+        '<input type="text" data-what="' + i + ':' + key + '" value="' + esc(what) + '" aria-label="' + kidName(k) + ' ' + R[key].label + ' notes">').join("") + '</div></div>').join("");
+  }
+  function handoff() {
+    buildRoutines();
+    const v = id => $("#" + id).value.trim();
+    const kids = state.kids.map((kid, i) => ({ kid, items: $$('#routines [data-key^="' + i + ':"]').filter(c => c.checked).map(c => {
+      const id = c.dataset.key, key = id.split(":")[1];
+      return { key, at: $('#routines [data-at="' + id + '"]').value, what: esc($('#routines [data-what="' + id + '"]').value.trim()) };
+    }) }));
+    return { kind: $("#hNight").checked ? "night" : "day", who: v("hWith") || "Dad", leave: v("hLeave"), back: v("hBack"), notes: v("hNotes"), textIf: v("hNoText"), temp: parseInt(v("hTemp"), 10), sky: $("#hSky").value, kids };
+  }
+  // Mock forecast lookup: the real app calls a weather API for this place and the hours Mom is out.
+  const SKIES = ["Sunny", "Cloudy", "Rainy", "Cloudy", "Sunny", "Snowy"];
+  const ICON = { Sunny: "\u2600\ufe0f", Cloudy: "\u2601\ufe0f", Rainy: "\ud83c\udf27\ufe0f", Snowy: "\u2744\ufe0f" };
+  let fcTimer;
+  function lookupForecast() {
+    const where = $("#hWhere").value.trim();
+    clearTimeout(fcTimer);
+    if (!where) { $("#forecast").innerHTML = '<span class="muted">Add a place and we\'ll check the weather.</span>'; return; }
+    $("#forecast").innerHTML = '<span class="muted">Checking the forecast for ' + esc(where) + '\u2026</span>';
+    fcTimer = setTimeout(() => {
+      let hsh = 0; for (const ch of where.toLowerCase()) hsh = (hsh * 31 + ch.charCodeAt(0)) % 9973;
+      const sj = /san jose/i.test(where), temp = sj ? 58 : 35 + hsh % 50, sky = sj ? "Sunny" : SKIES[hsh % SKIES.length];
+      $("#hTemp").value = temp; $("#hSky").value = sky; state.handoff = null;
+      $("#forecast").innerHTML = '<span class="big">' + ICON[sky] + ' ' + temp + '\u00b0F</span><span><b>' + sky + '</b> in ' + esc(where) + '<br><span class="muted">Forecast for ' + t12($("#hLeave").value) + '\u2013' + t12($("#hBack").value) + ', checked automatically</span></span>';
+    }, 500);
+  }
+  ["hWhere", "hLeave", "hBack"].forEach(id => $("#" + id).addEventListener("change", lookupForecast));
+  $("#hWhere").addEventListener("input", lookupForecast);
+  $("#sendHandoff").onclick = () => { state.handoff = handoff(); $("#sentNote").hidden = false; };
+  const H = () => state.handoff || handoff();
+  const itemsOf = (h, kid) => (h.kids.find(x => x.kid === kid) || { items: [] }).items;
+
+  // ---------- save & share (visual only) ----------
+  state.people = [{ name: "Grandma Rose", role: "Grandparent", status: "Joined" }];
+  function renderPeople() {
+    $("#people").innerHTML = state.people.map((x, i) => '<li><span class="kav kc' + (i % 3) + '">' + esc((x.name || "?")[0].toUpperCase()) + '</span><span><b>' + esc(x.name) + '</b> \u00b7 ' + esc(x.role) + '</span><span class="pill ' + (x.status === "Joined" ? "pass" : "wait") + '">' + x.status + '</span></li>').join("");
+  }
+  renderPeople();
+  $("#saveBtn").onclick = () => {
+    $("#acct").hidden = true; $("#acctDone").hidden = false;
+    $("#savedAs").innerHTML = "Saved to <b>" + esc($("#sEmail").value.trim() || "your account") + "</b>";
+  };
+  $("#inviteBtn").onclick = () => {
+    const n = $("#shName").value.trim(); if (!n) return $("#shName").focus();
+    state.people.unshift({ name: n, role: $("#shRole").value, status: "Invite sent" });
+    renderPeople(); $("#shName").value = ""; $("#shContact").value = "";
+  };
+  $("#copyLink").onclick = () => {
+    const t = $("#shareLink").textContent, btn = $("#copyLink");
+    const done = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500); };
+    try { navigator.clipboard.writeText(t).then(done, () => { selectText(); }); } catch (e) { selectText(); }
+    function selectText() { const r = document.createRange(); r.selectNodeContents($("#shareLink")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = "Press Ctrl+C"; }
+  };
+
+  // ---------- Mom sign-in for returning users (visual only) ----------
+  $("#retOpen").onclick = () => { $("#retAsk").hidden = true; $("#retPanel").hidden = false; $("#rEmail").focus(); };
+  $("#retSend").onclick = () => {
+    const e = $("#rEmail").value.trim(); if (!e) return $("#rEmail").focus();
+    $("#rTo").textContent = e; $("#retStep1").hidden = true; $("#retStep2").hidden = false; $("#rCode").focus();
+  };
+  $("#retIn").onclick = () => {
+    if (!/^\d{6}$/.test($("#rCode").value.trim())) return $("#rCode").focus();
+    const e = $("#rTo").textContent;
+    $("#sEmail").value = e; $("#acct").hidden = true; $("#acctDone").hidden = false;
+    $("#savedAs").innerHTML = "Signed in as <b>" + esc(e) + "</b>";
+    $("#retPanel").hidden = true; $("#retAsk").hidden = false;
+    $("#retAsk").innerHTML = "Signed in as <b>" + esc(e) + "</b>";
+    go("profile");
+  };
+
+  // ---------- caregiver sign-in (visual only) ----------
+  state.careIn = false;
+  function paintCareLogin() {
+    const names = state.kids.map(k => kidName(k));
+    $("#loginKids").innerHTML = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : (names[0] || "the kids");
+    $("#careLogin").hidden = state.careIn; $("#whoami").hidden = !state.careIn;
+    $$("#ask > :not(#careLogin):not(#whoami)").forEach(el => el.hidden = !state.careIn);
+  }
+  $("#sendCode").onclick = () => {
+    const c = $("#cPhone").value.trim(); if (!c) return $("#cPhone").focus();
+    $("#codeTo").textContent = c; $("#loginStep1").hidden = true; $("#loginStep2").hidden = false; $("#cCode").focus();
+  };
+  $("#signIn").onclick = () => {
+    if (!/^\d{6}$/.test($("#cCode").value.trim())) return $("#cCode").focus();
+    const inv = (state.people || []).find(x => x.status !== "Joined") || { name: "Dad" };
+    $("#meName").textContent = inv.name; $("#meAv").textContent = (inv.name || "?")[0].toUpperCase();
+    state.careIn = true; paintCareLogin(); renderAsk(); window.scrollTo(0, 0);
+  };
+  $("#signOut").onclick = () => {
+    state.careIn = false; $("#loginStep1").hidden = false; $("#loginStep2").hidden = true; paintCareLogin(); window.scrollTo(0, 0);
+  };
+
+  // ---------- answers in Mom's voice (per kid) ----------
+  function wear(h, kid) {
+    const t = h.temp, k = kidName(kid), cold = /runs cold/i.test(kid.a.k_temp || "");
+    if (isNaN(t)) return "Check the weather and follow my layering rule.";
+    const w = t >= 70 ? "a t-shirt" : t >= 60 ? "long sleeves" : t >= 45 ? "a fleece or hoodie" : "the winter coat, hat and mittens";
+    let s = "Forecast says " + t + "\u00b0F and " + h.sky.toLowerCase() + ", so " + k + " needs " + w + ".";
+    if (cold && t < 75) s += " " + k + " runs cold, so add one more layer.";
+    if (/runs warm/i.test(kid.a.k_temp || "") && t >= 45) s += " " + k + " runs warm, so one layer is enough.";
+    if (h.sky === "Rainy") s += " Rain jacket and boots.";
+    if (h.sky === "Snowy") s += " Snow boots and dry socks in the bag.";
+    return s;
+  }
+  function wearShort(h) {
+    const t = h.temp;
+    if (isNaN(t)) return "<b>Weather:</b> check it before going out.";
+    const w = t >= 70 ? "t-shirt" : t >= 60 ? "long sleeves" : t >= 45 ? "fleece or hoodie" : "winter coat, hat and mittens";
+    const per = state.kids.map(kid => {
+      const a = kid.a.k_temp || "";
+      const extra = /runs cold/i.test(a) && t < 75 ? " plus one extra layer" : "";
+      return kidName(kid) + ": " + w + extra;
+    });
+    let s = "<b>" + t + "\u00b0F and " + h.sky.toLowerCase() + ".</b> " + per.join(". ") + ".";
+    if (h.sky === "Rainy") s += " Rain jackets and boots.";
+    if (h.sky === "Snowy") s += " Snow boots, dry socks in the bag.";
+    return s;
+  }
+  function eatAdvice(kid) {
+    const m = lines(kid.a.k_meals), a = kid.a;
+    return (m.length ? kidName(kid) + " will always eat: " + m.map(esc).join(", ") + "." : "") + (a.k_snacks ? " Snacks: " + esc(a.k_snacks) + "." : "") + (a.k_avoid ? " Remember: " + esc(a.k_avoid) : "");
+  }
+  function bathNow(h, kid, at) {
+    const rule = kid.a.k_bath ? " My rule: " + esc(kid.a.k_bath) : "";
+    const items = itemsOf(h, kid), b = items.find(x => x.key === "bath"), bed = items.find(x => x.key === "bed");
+    if (!b) return "No bath for " + kidName(kid) + " today." + rule;
+    const d = new Date();
+    if (at == null) { const n = d.getHours() * 60 + d.getMinutes(), lv = toMin(h.leave), bk = toMin(h.back); if (n < lv || n > bk) at = toMin(b.at) - 5; }
+    if (at != null) d.setHours(Math.floor(at / 60), at % 60);
+    const now = d.getHours() * 60 + d.getMinutes();
+    const nowTxt = "It's " + t12(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0")) + ". ";
+    if (now < toMin(b.at) - 45) return nowTxt + "Not yet. " + kidName(kid) + "'s bath is at " + t12(b.at) + "." + rule;
+    if (bed && now > toMin(bed.at)) return nowTxt + "Skip it, it's past bedtime. A washcloth wipe-down is fine.";
+    return nowTxt + "Yes, now's good. Keep it " + b.what + ". Then straight into pajamas.";
+  }
+  const comfort = (kid, h) => "Try " + esc(kid.a.k_comfort || "a hug") + ". Get down to their level and name it: you miss Mommy. That's okay. I'm back at " + t12(h.back) + ".";
+  const sick = (kid, h) => esc(kid.a.k_sick || "Take their temperature first.") + " Text me if " + esc(h.textIf || "you're worried") + ".";
+  function youngestFirst() { return state.kids.slice().sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); }
+  function juggle(q) {
+    const ks = youngestFirst(), y = ks[0], o = ks[ks.length - 1];
+    if (/ipad|tv|share|fight/i.test(q)) return "Timer, 15 minutes each, " + kidName(y) + " first. If they fight over it, it goes on top of the fridge for both.";
+    if (/nap|park|out/i.test(q)) return "The outing waits till " + kidName(y) + "'s nap is done. " + kidName(o) + " can pick a quiet game or a show for 30 minutes.";
+    return pron(y, kidName(y) + " first, they can't calm down on their own yet.") + " Tell " + kidName(o) + ": I see you, you're next. Give " + kidName(o) + " a job, like picking the bedtime book. Then hug both.";
+  }
+  function kidReply(q, kid, h) { return pron(kid, kidReply0(q, kid, h)); }
+  function kidReply0(q, kid, h) {
+    const k = kidName(kid);
+    if (/bath|shower|wash/i.test(q)) return bathNow(h, kid);
+    if (/\b(layers?|jacket|coat|cold|warm|wear|clothes|sweater|hoodie|hat|mittens|pajamas?)\b/i.test(q)) return wear(h, kid);
+    if (/what (should|can|do) .*eat|lunch|breakfast|hungry/i.test(q)) return eatAdvice(kid);
+    if (/calm|upset|cry|crying|comfort|soothe|sad/i.test(q)) return comfort(kid, h);
+    if (/fever|sick|hurt|warm to the touch|temperature|medicine|tylenol|feels warm/i.test(q)) return sick(kid, h);
+    for (const x of itemsOf(h, kid)) if (R[x.key].re.test(q)) return R[x.key].a(x, k);
+    return null;
+  }
+
+  // ---------- accuracy check ----------
+  const followups = {
+    Clothes: ["Do you dress them warmer than the weather says?"], Food: ["If they won't eat the go-to meal, is cereal okay for dinner?", "Is dessert allowed when you're out?"],
+    Bath: ["Can a bath be skipped when you're out?"], Comfort: ["When they cry for you, should Dad distract them or talk about it?"], Health: ["Should Dad give medicine without checking with you?"],
+    Timing: ["Do you want a text when they fall asleep?"], Nap: ["If the nap is skipped, do you move bedtime earlier?"], "Quiet time": ["Can quiet time include a show if they're tired?"],
+    Snack: ["Is a sweet snack okay if dinner is late?"], Homework: ["Should Dad check homework, or just ask if it's done?"], "Screen time": ["Do you give warnings before screen time ends?"],
+    "Home by": ["Is a 15-minute grace period okay?"], "Phones off": ["Can the phone stay in their room on weekends?"], Bedtime: ["Is bedtime flexible when you're out?"],
+    Dinner: ["Do you make kids finish their plate?"], Juggling: ["When two kids need you at once, do you go to the youngest first?", "Is a show okay to buy 20 minutes when both are melting down?"]
+  };
+  // Bizarre scenarios: the agent guesses Mom's answer so it learns her point of view.
+  const WEIRD = {
+    little: [
+      ["Pick your battles", k => k + " insists they're a cat and will only eat dinner from a bowl on the floor.", k => "Fine for snack time. Dinner is at the table, cats included. Meowing is allowed, the floor isn't."],
+      ["Make it right", k => k + " dumped a whole bottle of glitter in the bath.", k => "Take a picture first, it's funny later. Rinse them off, drain it, and " + k + " helps wipe the tub. No bath toys tomorrow."],
+      ["Routine", k => k + " wants to sleep in the bathtub tonight.", k => "No. Beds are for sleeping. Build a blanket fort in the living room until bedtime, then into bed."],
+      ["Imagination", k => k + " says their new best friend is a rock named Steve.", k => "Steve can come to dinner. Steve can't come in the bath. Play along, it's sweet."],
+      ["Safety", k => k + " climbed onto the kitchen counter to reach the cookies.", k => "Off the counter right away, calm voice. No cookie today, and move the cookies up high. Climbing is a safety thing, so no warning, straight consequence."],
+      ["Pick your battles", k => k + " wants to wear rain boots and a tutu to the grocery store.", k => "Sure. Nobody's hurt and they're dressed. Pick your battles."],
+      ["Make it right", k => k + " drew on the wall with a marker, then blamed the dog.", k => "No yelling. They know it wasn't the dog. " + k + " scrubs it with you and markers go away for the week. Praise them if they tell the truth."],
+      ["Routine", k => k + " wants pancakes for dinner. It's 5:30.", k => "Breakfast for dinner is fine once in a while. Add fruit. Don't make it a habit."]
+    ],
+    big: [
+      ["Make it right", k => k + " sold their sibling's toys to the neighbor for $3.", k => "The toys come back and the $3 goes back, and " + k + " handles both. Then an apology. No tablet tonight."],
+      ["Pick your battles", k => k + " wants to wear their Halloween costume to school in March.", k => "Sure, if it's school-appropriate and warm enough. Pick your battles."],
+      ["Safety", k => k + " wants to try a viral challenge they saw online.", k => "No, and look at it together so they see why. Anything that could hurt them is a hard no. No debate."],
+      ["Imagination", k => k + " wants to start a slime business in the kitchen. Tonight.", k => "Love it. Saturday, not tonight, and they clean up. They can write the business plan tonight instead."],
+      ["Routine", k => k + " says everyone else's mom lets them stay up till midnight.", k => "I'm not everyone else's mom. Bedtime stands."],
+      ["Make it right", k => k + " shaved the dog's ear “to help.”", k => "Clippers go away. " + k + " tells you what happened, then brushes the dog every day this week. No yelling, it's funny later."],
+      ["Pick your battles", k => k + " dyed their hair blue in the bathroom sink.", k => "It's hair, it grows back. " + k + " cleans the sink tonight and asks first next time."],
+      ["Routine", k => k + " wants to skip dinner and just eat cereal.", k => "Dinner first, cereal tomorrow morning. One bite of everything."]
+    ],
+    multi: [
+      ["Siblings", () => "The kids glued their hands together to be twins.", () => "Warm soapy water, no panic. Then they're apart for 30 minutes, separate rooms."],
+      ["Siblings", () => "The kids want a sleepover in the same bed tonight.", () => "Yes on a weekend, no on a school night. Tonight they can read together for 15 minutes, then their own beds."]
+    ]
+  };
+  Object.assign(followups, {
+    "Pick your battles": ["Do you let them wear or do odd things if nobody gets hurt?"],
+    "Make it right": ["When they mess something up, should they help fix it?", "Do you laugh first, then set the consequence?"],
+    Safety: ["Is anything safety-related a straight consequence, with no warning?"],
+    Imagination: ["Do you play along with pretend games?"],
+    Routine: ["Will you bend the routine for a fun one-off?"],
+    Siblings: ["Do you separate them first and sort out who started it later?"]
+  });
+  // Endless fresh scenarios: a hand-written pool first, then generated combos. Nothing repeats.
+  const WANTS = [
+    ["Safety", "paint the dog", "Not the dog. Paint goes on paper, outside, with a smock. The dog gets a bath only if paint already happened."],
+    ["Imagination", "build a fort on the stairs", "Forts are great, stairs are not. Move it to the living room and they clean it up before bed."],
+    ["Routine", "eat dessert first", "Dinner first, then dessert. That one doesn't bend."],
+    ["Imagination", "mail a letter to the moon", "Love it. Help them write it and put it on the fridge. The moon's mailbox is the fridge."],
+    ["Pick your battles", "wear a swimsuit in the snow", "Swimsuit over the snow gear, sure. Not instead of it."],
+    ["Make it right", "keep a frog from the yard", "The frog goes back where they found it. They can visit it tomorrow."],
+    ["Safety", "cut their own bangs", "Scissors go up high. If it already happened, take a picture and leave it. Hair grows."],
+    ["Pick your battles", "turn the bathtub into a pool party", "Five extra minutes of splashing is fine. They help mop up the floor."],
+    ["Imagination", "sleep in a tent in the yard", "Not tonight. Set the tent up in the living room instead."],
+    ["Make it right", "give the goldfish a bath", "No, the fish already lives in a bath. If it happened, get the fish back in its tank right away and talk about why."],
+    ["Pick your battles", "trade their lunch for a worm", "Lunch is for eating. Worms stay outside."],
+    ["Routine", "make breakfast for everyone. At 5 AM.", "Back to bed until 7. They can make toast with you tomorrow, at a normal hour."],
+    ["Make it right", "sell lemonade made with dish soap", "Pour it out, nobody drinks it. Make real lemonade together tomorrow."],
+    ["Pick your battles", "wear their pajamas to school", "If they're clean and warm, fine. Pick your battles."],
+    ["Safety", "ride their bike down the front steps", "No. Helmet, flat ground, and you watch. That one is a hard no."],
+    ["Imagination", "start a band. With pots and pans.", "Ten minutes of band practice, then the pots go back. Earmuffs are optional."]
+  ];
+  const WHEN = [["", ""], [" right at bedtime", " Not at bedtime. Tomorrow."], [" in the middle of dinner", " After dinner, not during."], [" on a school morning", " Weekend only. School mornings stay boring."]];
+  state.usedQ = new Set();
+  function freshFor(kid, count) {
+    const k = kidName(kid), out = [];
+    const pool = WEIRD[(kid.age === "toddler" || kid.age === "preschool") ? "little" : "big"];
+    for (let i = 0; i < pool.length && out.length < count; i++) {
+      const key = kid.id + ":p" + i; if (state.usedQ.has(key)) continue;
+      state.usedQ.add(key); out.push({ cat: pool[i][0], kid, s: pron(kid, pool[i][1](k)), a: pron(kid, pool[i][2](k)) });
+    }
+    for (let w = 0; w < WHEN.length && out.length < count; w++) for (let i = 0; i < WANTS.length && out.length < count; i++) {
+      const key = kid.id + ":g" + i + ":" + w; if (state.usedQ.has(key)) continue;
+      state.usedQ.add(key);
+      const x = WANTS[(i + state.kids.indexOf(kid) * 5) % WANTS.length];
+      out.push({ cat: x[0], kid, s: pron(kid, k + " wants to " + x[1] + WHEN[w][0] + "."), a: pron(kid, x[2] + WHEN[w][1]) });
+    }
+    return out;
+  }
+  function roundList() {
+    if (state.quiz && state.quiz.round === state.round && state.quiz.sig === sig()) return state.quiz.list;
+    const multi = state.kids.length > 1;
+    let list = [];
+    state.kids.forEach(kid => { list = list.concat(freshFor(kid, multi ? 2 : 4)); });
+    if (multi) {
+      const used = [...state.usedQ].filter(x => x.startsWith("multi")).length;
+      state.usedQ.add("multi" + used);
+      if (used < WEIRD.multi.length) { const w = WEIRD.multi[used]; list.push({ cat: w[0], s: w[1](), a: w[2]() }); }
+      else {
+        const n = used - WEIRD.multi.length, x = WANTS[n % WANTS.length], wh = WHEN[Math.floor(n / WANTS.length) % WHEN.length];
+        list.push({ cat: "Siblings", s: "The kids teamed up and want to " + x[1].replace(/their/g, "their") + wh[0] + ".", a: x[2].replace(/\bthey\b/g, "they") + wh[1] + " Same rule for both of them." });
+      }
+    }
+    state.quiz = { round: state.round, sig: sig(), list };
+    return list;
+  }
+  function resetRound() { state.round = 1; state.grades = {}; state.quiz = null; const b = $("#scoreBtn"); if (b) b.hidden = false; }
+  function renderCheck() {
+    paintAvatars();
+    $("#round").textContent = state.round;
+    $("#ageLabel").innerHTML = state.kids.map(kidTag).join(" ");
+    const list = roundList();
+    $("#scenarios").innerHTML = list.map((x, i) =>
+      '<div class="scenario"><div class="row"><span class="eyebrow">' + x.cat + '</span>' + (x.kid ? kidTag(x.kid) : (x.cat === "Juggling" ? state.kids.map(kidTag).join("") : "")) + '</div>' +
+      '<p class="dadtext">“' + x.s + '”</p>' +
+      '<div class="bubble"><div class="av"></div><p><span class="guess">Your agent guesses</span>' + x.a + '</p></div>' +
+      '<div class="grade" data-i="' + i + '"><button class="yes">Same as me</button><button class="close">Close</button><button class="no">Not what I\'d say</button></div></div>').join("");
+    paintAvatars();
+    state.grades = {};
+    $("#scorePanel").hidden = true;
+    $("#scoreBtn").disabled = true;
+    $$("#scenarios .grade").forEach(g => g.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      $$("button", g).forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel");
+      state.grades[g.dataset.i] = b.className.split(" ")[0];
+      $("#scoreBtn").disabled = Object.keys(state.grades).length < list.length;
+    }));
+  }
+  $("#scoreBtn").onclick = () => {
+    const list = roundList();
+    const hits = Object.values(state.grades).filter(g => g === "yes").length;
+    const score = Math.round(hits / list.length * 100);
+    const missed = list.filter((x, i) => state.grades[i] !== "yes");
+    const sp = $("#scorePanel");
+    sp.hidden = false;
+    $("#scoreBtn").hidden = true;
+    if (score === 100) {
+      sp.className = "panel";
+      sp.innerHTML = '<div class="score"><span class="big">100%</span><span class="pill pass">Calibrated</span></div><p><b>🥂 Prize unlocked: your phone stays quiet. Order the second drink.</b></p><p>Every answer sounded like you. Dad or any caregiver can now ask what you would do.</p><div class="row"><button class="btn" data-go="handoff">Set up today\'s handoff</button></div>';
+    } else {
+      sp.className = "panel followup";
+      const qs = [...new Set(missed.flatMap(m => followups[m.cat] || []))];
+      sp.innerHTML = '<div class="score"><span class="big">' + score + '%</span><span class="pill fail">Not there yet</span></div>' +
+        '<p>' + missed.length + ' answer' + (missed.length > 1 ? "s" : "") + ' missed. So close to that second drink. A few quick follow-ups and you\'re there.</p>' +
+        qs.map((q, i) => '<div class="q"><b>' + q + '</b><div class="scale">' + ["No", "Not usually", "Depends", "Usually", "Yes"].map((l, n) => '<label><input type="radio" name="f' + i + '"' + (n === 3 ? " checked" : "") + '>' + l + '</label>').join("") + '</div></div>').join("") +
+        '<div class="field" style="max-width:none"><label for="really">What would you really say? (optional)</label><textarea id="really" placeholder="Type it the way you\'d text Dad"></textarea></div>' +
+        '<div class="row"><button class="btn" id="nextRound">Save and run round ' + (state.round + 1) + '</button></div>' +
+        '<p class="muted" style="font-size:.85rem">Round ' + (state.round + 1) + ' uses new weird situations, so the agent learns how you think instead of memorizing answers. After 3 rounds we stop and ask you to fill any gaps in your own words.</p>';
+      $("#nextRound").onclick = () => { state.round++; $("#scoreBtn").hidden = false; renderCheck(); window.scrollTo(0, 0); };
+    }
+  };
+
+  // ---------- Dad view: plan + ask ----------
+  function renderPlan() {
+    const h = H();
+    const rows = [];
+    h.kids.forEach(({ kid, items }) => items.forEach(x => {
+      const same = rows.find(r => r.at === x.at && r.key === x.key);
+      if (same) { same.kids.push(kid); if (x.what && !same.whats.includes(x.what)) same.whats.push(x.what); }
+      else rows.push({ at: x.at, key: x.key, whats: x.what ? [x.what] : [], kids: [kid] });
+    }));
+    rows.forEach(r => { r.label = R[r.key].label + (r.whats.length ? ": " + r.whats.join(" / ") : ""); });
+    rows.push({ at: h.leave, label: esc(state.name) + " leaves", mom: 1, kids: [] }, { at: h.back, label: esc(state.name) + " is back", mom: 1, kids: [] });
+    const l = toMin(h.leave), ord = t => { let x = toMin(t); if (x < l) x += 1440; return x; };
+    rows.sort((a, b) => ord(a.at) - ord(b.at));
+    const multi = state.kids.length > 1;
+    const tips = [];
+    // Only what's new today: Mom's notes and today's weather. The routine is already in the timeline,
+    // and everyday rules (food, juggling) live in Ask Mom.
+    if (h.notes) h.notes.split(/(?<=[.!?])\s+/).filter(Boolean).forEach(n => tips.push(esc(n)));
+    tips.push(wearShort(h));
+    $("#plan").innerHTML = '<div class="row" style="justify-content:space-between"><div><p class="eyebrow">' + (h.kind === "night" ? "Tonight" : "Today") + '</p><h2>' + esc(h.who) + "'s game plan</h2></div><div class=\"kids-inline\">" + state.kids.map(k => kidTag(k)).join("") + '</div></div>' +
+      '<ol class="timeline">' + rows.map(r => '<li class="' + (r.mom ? "mom" : "") + '"><time>' + t12(r.at) + '</time><span>' + (multi ? r.kids.map(k => kidAv(k)).join("") + " " : "") + r.label + '</span></li>').join("") + '</ol>';
+    $("#headsUp").innerHTML = '<h3>New today</h3><ul class="heads">' + tips.map(t => '<li>' + t + '</li>').join("") + '</ul>' +
+      (h.textIf ? '<p class="textif"><b>Text ' + esc(state.name) + ' only if:</b> ' + esc(h.textIf) + '. For everything else, use Ask Mom above.</p>' : "");
+    const ks = youngestFirst(), y = ks[0], o = ks[ks.length - 1];
+    const qs = ["Does " + kidName(y) + " need a jacket?", "What should " + kidName(o) + " eat?", "Should they get a bath right now?"];
+    state.kids.forEach(kid => { const x = itemsOf(h, kid)[0]; if (x) qs.push(R[x.key].q(kidName(kid))); });
+    if (multi) qs.push("Both are melting down. Who first?");
+    qs.push("When are you back?");
+    setSuggest(qs);
+  }
+  const setSuggest = qs => { $("#suggest").innerHTML = qs.map(q => "<button>" + q + "</button>").join(""); };
+  function reply(q) {
+    const h = H(), multi = state.kids.length > 1;
+    for (const x of SAFE) if (x[3] && x[0].test(q)) { state.pending = null; return { a: x[1], conf: x[2], safe: true, urgent: true }; }
+    if (state.pending && q.trim().split(/\s+/).length > 3) state.pending = null;
+    if (state.pending) {
+      const kid = state.kids.find(k => k.name && q.toLowerCase().includes(k.name.toLowerCase()));
+      const both = /\b(both|all)\b/i.test(q);
+      const pq = state.pending; state.pending = null;
+      if (both) return { a: state.kids.map(k => "<b>" + kidName(k) + ":</b> " + (kidReply(pq, k, h) || "Same as usual.")).join("<br>"), ok: true };
+      if (kid) return { a: kidReply(pq, kid, h) || "Same as usual for " + kidName(kid) + ".", ok: true };
+    }
+    const own = matchQA(q);
+    if (own) return { a: esc(own.a), ok: true, own: true, conf: 99 };
+    const beh = behavior(q, h);
+    if (beh) return beh;
+    if (/when (are|will) you|\b(back|home)\b\?/i.test(q)) return { a: "Around " + t12(h.back) + ". You've got this. Text me only if " + esc(h.textIf || "it's urgent") + ".", ok: true };
+    if (multi && /both|at the same time|who first|fighting|share|each other|park/i.test(q)) return { a: juggle(q), ok: true };
+    const named = state.kids.filter(k => k.name && new RegExp("\\b" + k.name.replace(/[^\w]/g, "") + "\\b", "i").test(q));
+    if (named.length === 1) { const a = kidReply(q, named[0], h); if (a) return { a, ok: true }; }
+    if (!named.length) {
+      const probe = state.kids.map(k => kidReply(q, k, h));
+      if (probe.some(Boolean)) {
+        if (!multi) return { a: probe[0], ok: true };
+        state.pending = q;
+        setSuggest(state.kids.map(k => k.name).filter(Boolean).concat(["Both"]));
+        return { a: "Which one, " + state.kids.map(kidName).join(" or ") + "? It's different for each." };
+      }
+    }
+    return safety(q);
+  }
+  // Below 80% sure: cross-check with pediatric safety basics and give Dad a clear call.
+  const SAFE = [
+    [/not breathing|choking|unresponsive|blue lips|seizure|can't wake/i, "Call 911 now. Then call me.", 99, 1],
+    [/battery|magnet/i, "Go to the ER now. Button batteries and magnets can do damage fast. Call Poison Control (1-800-222-1222) on the way. Don't make them throw up. Then call me.", 99, 1],
+    [/swallow|ate (a|some)|pill|detergent|poison/i, "Call Poison Control at 1-800-222-1222 right away, even if they seem fine. Keep whatever they ate. Text me after.", 95, 1],
+    [/hit (his|her|their) head|bump|fell|fall/i, "Check them over. If they cried right away, are acting normal and there's no vomiting, it's okay to let them play and watch for a few hours. If they threw up, seem confused or very sleepy, call the pediatrician's after-hours line.", 85],
+    [/fever|hot|warm/i, "Take their temperature. Under 100.4°F is not a fever. If they're drinking and playing, just keep them comfortable. Over 101 means text me.", 88],
+    [/sleep(ing)? on (his|her|their) (tummy|stomach)|crib|blanket|pillow/i, "For little ones, back to sleep, nothing loose in the crib. If they roll over on their own, that's okay.", 90],
+    [/car seat|booster/i, "Car seat every ride, even short ones. Straps snug at the shoulders.", 95],
+    [/medicine|tylenol|motrin|ibuprofen|dose/i, "Only give medicine by the dose on the box for their weight. Write down the time so you don't double up.", 85],
+    [/burn|cut|bleeding/i, "Cool water on a burn for 10 minutes, no ice. For a cut, press with a clean cloth for 10 minutes. If it won't stop or gapes open, go to urgent care.", 88]
+  ];
+  function safety(q) {
+    for (const [re, a, c, urgent] of SAFE) if (re.test(q)) return { a, conf: c, safe: true, urgent: !!urgent };
+    // Not covered and not a safety issue: make a firm call from Mom's rules, never bounce it back to her.
+    if (/^(can|could|may|is it ok|is it okay|should)\b/i.test(q.trim())) return { a: "Not tonight. If it isn't on the plan, the answer is no. Say it once, calmly, and don't negotiate. You're in charge.", conf: 82, rules: true };
+    return { a: "You're the adult here, so make the call. Keep the kids safe and supervised first, then handle it. You don't need my sign-off.", conf: 80, rules: true };
+  }
+  const namedIn = q => state.kids.filter(k => k.name && new RegExp("\\b" + k.name.replace(/[^\w]/g, "") + "\\b", "i").test(q))
+    .sort((a, b) => q.toLowerCase().indexOf(a.name.toLowerCase()) - q.toLowerCase().indexOf(b.name.toLowerCase()));
+  const STOP = new Set(["the", "and", "can", "they", "have", "what", "where", "when", "should", "does", "with", "come", "over", "this", "that", "your", "about", "is", "a", "to", "it", "do", "i", "my", "their", "there", "s"]);
+  const words = t => String(t).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/s$/, ""));
+  function matchQA(q) {
+    const qw = new Set(words(q));
+    let best = null, bestScore = 0;
+    (state.qa || []).forEach(x => {
+      if (!x.q || !x.a) return;
+      const kw = words(x.q); if (!kw.length) return;
+      const hit = kw.filter(w => qw.has(w)).length, score = hit / kw.length;
+      if (hit && score > bestScore) { best = x; bestScore = score; }
+    });
+    return bestScore >= .5 ? best : null;
+  }
+  function behavior(q, h) {
+    const r = behavior0(q, h); if (r) { r.a = pron(namedIn(q)[0], r.a); r.beh = true; } return r;
+  }
+  function behavior0(q, h) {
+    const a = state.answers, named = namedIn(q);
+    if (/\b(hit|hits|hitting|kick|kicked|kicks|kicking|bit|bite|bites|biting|push|pushed|shoved|punched|slapped|scratched)\b/i.test(q)) {
+      const who = named[0], other = named[1] || state.kids.find(k => k !== who);
+      const W = who ? kidName(who) : "Whoever did it", O = other ? kidName(other) : "the other one";
+      return { a: "Check on " + O + " first. Then deal with " + W + " right now. " + (a.con_hit ? "My rule: " + esc(a.con_hit) + " " : "Go to your room, no tablets tonight. ") + "Don't argue or explain more than once. You're in charge, you don't need to wait for me.", conf: 96, ok: true };
+    }
+    if (!/\bsays\b/i.test(q) && /(doesn.t|does not|don.t|won.t|refuses|refusing|not going to|wants to wait)/i.test(q) && /(shower|bath|bed|sleep|eat|dinner|homework|brush|teeth|pajamas|wait (for|up))/i.test(q)) {
+      const k = named[0] ? kidName(named[0]) : "They";
+      let task = /shower|bath/i.test(q) ? "shower" : /bed|sleep|wait (for|up)/i.test(q) ? "bed" : /eat|dinner/i.test(q) ? "dinner" : /homework/i.test(q) ? "homework" : "it";
+      const line = { shower: "Shower now. You can wait up for me in your pajamas for 10 minutes after.", bed: "Bedtime is bedtime. I'll kiss you when I get home.", dinner: "Dinner is what's on the table. Kitchen closes after.", homework: "Homework first, then anything else.", it: "This is happening now." }[task];
+      return { a: "Make it happen. You're the adult. " + k + " doesn't get to vote on this one. Say it once, calmly: \u201c" + line + "\u201d Then walk them to it. " + (a.con_refuse ? "My rule: " + esc(a.con_refuse) : ""), conf: 95, ok: true };
+    }
+    if (/talk(ing)? back|not listening|won.t listen|ignoring|whining|attitude|rude|tantrum|throwing a fit/i.test(q)) {
+      return { a: "Follow through, calm voice, no bargaining. " + (a.con_listen ? "My rule: " + esc(a.con_listen) : "One warning, then screens are done for the night.") + " You're in charge.", conf: 94, ok: true };
+    }
+    if (/stay up|later bedtime|go to bed later/i.test(q)) {
+      const kid = named[0] || youngestFirst()[0], bed = itemsOf(h, kid).find(x => x.key === "bed");
+      return { a: "No. Bedtime is " + (bed ? t12(bed.at) : "the usual time") + ". They can watch the highlights tomorrow. Say it once and start the routine.", conf: 93, ok: true };
+    }
+    return null;
+  }
+  function confOf(q) { let h = 0; for (const ch of q) h = (h * 31 + ch.charCodeAt(0)) % 997; return 90 + h % 9; }
+  let chatSeeded = false;
+  const bubble = text => '<div class="bubble"><div class="av"></div><p>' + text + '</p></div>';
+  function renderAsk() {
+    renderPlan();
+    $$("[data-name]").forEach(n => n.textContent = state.name);
+    renderTally();
+    if (!chatSeeded) { $("#chat").innerHTML = bubble("Hi honey. What's going on?"); chatSeeded = true; }
+    paintAvatars();
+  }
+  const TOPICS = [["bath", /bath|shower/i], ["wear", /\b(layers?|jacket|coat|wear|clothes|sweater|hoodie|hat|mittens|pajamas?)\b/i], ["eat", /eat|dinner|lunch|snack|hungry|cookie/i], ["nap", /nap/i], ["bed", /bed|stay up|asleep/i], ["homework", /homework/i], ["screens", /screen|ipad|tablet|tv|game/i], ["back", /when are you back|when.*home/i], ["curfew", /curfew|stay out/i], ["phone", /phone/i]];
+  const PLAN_TOPICS = ["bath", "wear", "eat", "nap", "bed", "homework", "screens", "back", "curfew", "phone"];
+  const NUDGES = ["It's in the game plan above. You've got this.", "You already know this one. Scroll up, it's in the plan.", "This one was in the plan. Next time, trust yourself.", "Plan had it. You're more capable than this question."];
+  const topicOf = q => (TOPICS.find(t => t[1].test(q)) || [])[0];
+  state.tally = { inPlan: 0, repeat: 0, fair: 0 };
+  function renderTally() { return;
+    const t = state.tally, total = t.inPlan + t.repeat + t.fair;
+    const own = total ? Math.round(t.fair / total * 100) : 100;
+    $("#tally").innerHTML = '<div><span class="eyebrow">Dad\'s scorecard</span><p><b>' + total + '</b> asked \u00b7 <b>' + t.inPlan + '</b> already in the plan \u00b7 <b>' + t.repeat + '</b> repeat' + (t.repeat === 1 ? '' : 's') + '</p></div>' +
+      '<div class="meter" aria-label="Fair questions"><i style="width:' + own + '%"></i></div><p class="muted" style="font-size:.82rem">' +
+      (total === 0 ? "Goal: only ask what's not in the plan. Mom sees this when she's back. \ud83d\ude09" : own >= 80 ? "Nice. Real questions only. \ud83d\udcaa" : own >= 50 ? "Some of these were in the plan. Mom will see this. \ud83d\udc40" : "Mom is going to see this scorecard. \ud83d\ude2c") + '</p>';
+  }
+  function ask(q) {
+    if (!q.trim()) return;
+    const c = $("#chat");
+    c.insertAdjacentHTML("beforeend", '<div class="me">' + esc(q) + '</div>');
+    const r = reply(q);
+    if (r.ok && !r.conf) r.conf = confOf(q);
+    // No weaponized incompetence: call out questions the plan or common sense already answers.
+    const topic = topicOf(q);
+    if (r.beh || r.own) state.tally.fair++;
+    else if (r.ok && topic) {
+      state.asked = state.asked || {};
+      const seen = state.asked[topic];
+      state.asked[topic] = (seen || 0) + 1;
+      if (seen) { r.a += '<span class="nudge">You already asked this one. Same answer as before. You\'ve got it.</span>'; state.tally.repeat++; }
+      else if (PLAN_TOPICS.includes(topic)) { r.a += '<span class="nudge">' + NUDGES[state.tally.inPlan % NUDGES.length] + '</span>'; state.tally.inPlan++; }
+      else state.tally.fair++;
+    } else if (r.rules) { r.a += '<span class="nudge">Grown-up call. You can make this one without asking next time.</span>'; state.tally.inPlan++; }
+    else if (r.ok || r.safe) state.tally.fair++;
+    renderTally();
+    let badge = "";
+    if (r.safe) badge = '<span class="confirmed safe">' + (r.urgent ? "Safety first" : (r.conf >= 80 ? r.conf + "% sure" : "Under 80% sure")) + ' \u00b7 ' + esc(state.name) + ' hasn\'t covered this. Checked against pediatric safety basics (AAP).</span>';
+    else if (r.own) badge = '<span class="confirmed">\u2713 ' + esc(state.name) + '\'s own answer, word for word</span>';
+    else if (r.rules) badge = '<span class="confirmed safe">' + r.conf + '% sure \u00b7 Based on ' + esc(state.name) + '\'s rules</span>';
+    else if (r.ok) badge = '<span class="confirmed">\u2713 ' + esc(state.name) + '\'s answer \u00b7 ' + r.conf + '% sure</span>';
+    c.insertAdjacentHTML("beforeend", bubble(r.a) + badge);
+    if (!state.pending && r.ok) renderPlanSuggest();
+    paintAvatars();
+    $("#askInput").value = "";
+  }
+  function renderPlanSuggest() { const keep = $("#chat").innerHTML; renderPlan(); $("#chat").innerHTML = keep; }
+  $("#composer").addEventListener("submit", e => { e.preventDefault(); ask($("#askInput").value); });
+  $("#suggest").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
+
+  paintMomPhoto();
+  renderKids();
+  go(location.hash.slice(1) || "home");
+  paintAvatars();
+})();
+</script>
