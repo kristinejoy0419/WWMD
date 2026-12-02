@@ -177,6 +177,13 @@ input[type=time] { font: inherit; color: var(--ink); background: var(--surface);
 .timeline li.mom time { color: var(--muted); }
 .heads { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 8px; }
 .textif { background: var(--bad-soft); color: var(--bad); padding: 8px 12px; border-radius: 10px; font-size: .9rem; }
+.signin h2 { margin: 0 0 4px; }
+.signin .code { letter-spacing: .4em; font-size: 1.2rem; font-weight: 700; }
+.whoami { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.mysettings { grid-column: 1 / -1; }
+.mysettings summary { cursor: pointer; color: var(--plum); font-weight: 600; font-size: .9rem; }
+.mysettings label { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: .92rem; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; }
 .composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
 /* Notes */
@@ -444,6 +451,33 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
   </section>
 
   <section class="screen" id="ask" hidden>
+    <!-- Caregiver sign-in (visual only) -->
+    <div class="panel signin" id="careLogin">
+      <p class="eyebrow">You're invited</p>
+      <h2><span data-name>Mom</span> invited you to help with <span id="loginKids">the kids</span></h2>
+      <p class="muted">Sign in to see today's game plan and Ask <span data-name>Mom</span>. No password, just a code.</p>
+      <div id="loginStep1">
+        <div class="field" style="max-width:none"><label for="cPhone">Your phone or email</label><input type="text" id="cPhone" value="(555) 010-2234" autocomplete="tel"></div>
+        <p class="muted" style="font-size:.85rem">Use the one <span data-name>Mom</span> invited.</p>
+        <div class="row"><button class="btn" id="sendCode" type="button">Text me a code</button></div>
+      </div>
+      <div id="loginStep2" hidden>
+        <div class="field" style="max-width:none"><label for="cCode">Enter the 6-digit code sent to <span id="codeTo"></span></label><input type="text" id="cCode" inputmode="numeric" maxlength="6" value="482913" autocomplete="one-time-code" class="code"></div>
+        <p class="muted" style="font-size:.85rem">Sample code for the mock. Any 6 digits work.</p>
+        <div class="row"><button class="btn" id="signIn" type="button">Sign in</button></div>
+      </div>
+    </div>
+    <div class="whoami" id="whoami" hidden>
+      <span class="kav kc1" id="meAv">D</span>
+      <span><b id="meName">Dad</b> <span class="muted">· signed in as a caregiver</span></span>
+      <details class="mysettings"><summary>Your settings</summary>
+        <label><input type="checkbox" checked><span>Tell me when <span data-name>Mom</span> posts a new handoff</span></label>
+        <label><input type="checkbox" checked><span>Remind me 10 minutes before naps, meals and baths</span></label>
+        <label><input type="checkbox"><span>Save my Ask <span data-name>Mom</span> history</span></label>
+        <p class="muted" style="font-size:.8rem">These are just yours. Nothing here changes <span data-name>Mom</span>'s profile.</p>
+        <button class="linkbtn" id="signOut" type="button">Sign out</button>
+      </details>
+    </div>
     <div class="panel" id="plan"></div>
     <div class="row">
       <div>
@@ -577,7 +611,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     if (id === "quiz") renderSection();
     if (id === "profile") renderProfile();
     if (id === "check") renderCheck();
-    if (id === "ask") renderAsk();
+    if (id === "ask") { paintCareLogin(); if (state.careIn) renderAsk(); }
     if (id === "handoff") { $("#sentNote").hidden = true; buildRoutines(); lookupForecast(); }
     if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
     window.scrollTo(0, 0);
@@ -921,6 +955,28 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     const done = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500); };
     try { navigator.clipboard.writeText(t).then(done, () => { selectText(); }); } catch (e) { selectText(); }
     function selectText() { const r = document.createRange(); r.selectNodeContents($("#shareLink")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = "Press Ctrl+C"; }
+  };
+
+  // ---------- caregiver sign-in (visual only) ----------
+  state.careIn = false;
+  function paintCareLogin() {
+    const names = state.kids.map(k => kidName(k));
+    $("#loginKids").innerHTML = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : (names[0] || "the kids");
+    $("#careLogin").hidden = state.careIn; $("#whoami").hidden = !state.careIn;
+    $$("#ask > :not(#careLogin):not(#whoami)").forEach(el => el.hidden = !state.careIn);
+  }
+  $("#sendCode").onclick = () => {
+    const c = $("#cPhone").value.trim(); if (!c) return $("#cPhone").focus();
+    $("#codeTo").textContent = c; $("#loginStep1").hidden = true; $("#loginStep2").hidden = false; $("#cCode").focus();
+  };
+  $("#signIn").onclick = () => {
+    if (!/^\d{6}$/.test($("#cCode").value.trim())) return $("#cCode").focus();
+    const inv = (state.people || []).find(x => x.status !== "Joined") || { name: "Dad" };
+    $("#meName").textContent = inv.name; $("#meAv").textContent = (inv.name || "?")[0].toUpperCase();
+    state.careIn = true; paintCareLogin(); renderAsk(); window.scrollTo(0, 0);
+  };
+  $("#signOut").onclick = () => {
+    state.careIn = false; $("#loginStep1").hidden = false; $("#loginStep2").hidden = true; paintCareLogin(); window.scrollTo(0, 0);
   };
 
   // ---------- answers in Mom's voice (per kid) ----------
