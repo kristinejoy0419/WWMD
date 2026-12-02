@@ -656,11 +656,13 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     if (id === "check") renderCheck();
     if (id === "ask") { paintCareLogin(); if (state.careIn) renderAsk(); }
     if (id === "handoff") { $("#sentNote").hidden = true; buildRoutines(); lookupForecast(); }
-    if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+    if (hashId() !== id || !location.hash.startsWith("#/")) history.replaceState(null, "", "#/" + id);
     window.scrollTo(0, 0);
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
-  window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+  // Hashes are "#/screen" so the browser never jumps to the section with that id. Old "#screen" links still work.
+  function hashId() { return location.hash.replace(/^#\/?/, ""); }
+  window.addEventListener("hashchange", () => go(hashId()));
 
   // ---------- photos + name ----------
   function readPhoto(file, done) { if (!file) return; const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(file); }
@@ -1455,7 +1457,11 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
 
   paintMomPhoto();
   renderKids();
-  go(location.hash.slice(1) || "home");
+  // Always open at the very top. The screen ids double as URL anchors, so the browser would otherwise jump down to them.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  go(hashId() || "home");
+  window.addEventListener("load", () => setTimeout(() => window.scrollTo(0, 0), 0));
+  window.addEventListener("pageshow", () => window.scrollTo(0, 0));
   paintAvatars();
 })();
 </script>
