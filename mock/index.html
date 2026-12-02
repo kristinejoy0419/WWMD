@@ -602,13 +602,15 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
   const lines = v => String(v || "").split("\n").map(s => s.trim()).filter(Boolean);
 
   // ---------- data ----------
-  const AGES = { toddler: "Toddler (1–3)", preschool: "Preschooler (4–5)", school: "School age (6–12)", teen: "Teen (13–17)" };
-  const AGE_ORDER = ["toddler", "preschool", "school", "teen"];
+  const AGES = { toddler: "Toddler (1–2), still napping", napdrop: "Little (3), dropping naps", preschool: "Preschooler (4–5), no nap", school: "School age (6–12)", teen: "Teen (13–17)" };
+  const AGE_ORDER = ["toddler", "napdrop", "preschool", "school", "teen"];
+  const isLittle = k => k.age === "toddler" || k.age === "napdrop" || k.age === "preschool";
   const LITTLE = {
-    toddler: { k_temp: "Runs cold. Always one more layer than you think.", k_layers: "70°F and up: t-shirt. 60s: long sleeves. 45 to 60: fleece. Under 45: winter coat, hat and mittens. Rain: rain jacket and boots.", k_meals: "Mac and cheese with peas\nBean and cheese quesadilla\nScrambled eggs and toast", k_snacks: "Apple slices, cheese stick, Goldfish", k_avoid: "No nuts (allergy). One cup of juice a day, max.", k_bath: "Every other night, after dinner. Skip it if it's past 7:30 or they're overtired. A washcloth wipe-down is fine.", k_sleep: "Sleep sack, white noise on, door open a crack", k_comfort: "Bunny, a back rub, and singing You Are My Sunshine", k_sick: "Take their temperature first. Children's Tylenol is in the top cabinet, dose is on the box by weight. Call me if it's over 101." },
-    preschool: { k_temp: "Runs cold. Hates hats, so hood up instead.", k_layers: "70°F and up: t-shirt. 60s: long sleeves. 45 to 60: fleece. Under 45: puffy coat and mittens. Rain: rain boots.", k_meals: "Chicken nuggets and carrots\nPasta with butter\nPancakes for dinner is allowed", k_snacks: "Yogurt pouch, banana, pretzels", k_avoid: "No candy after 4.", k_bath: "Every night, bubbles are a treat. Skip if past 8.", k_sleep: "Night light on, two books, door open a crack", k_comfort: "Her blankie and a cup of water", k_sick: "Temperature first. Fever over 101 means call me." },
-    school: { k_temp: "Runs warm. Will say he's not cold. He is a little cold.", k_layers: "60s and up: t-shirt and a hoodie in the bag. 45 to 60: hoodie on. Under 45: real coat, no arguing.", k_meals: "Tacos\nGrilled cheese and tomato soup\nLeftover pizza is fine", k_snacks: "Granola bar, apple, popcorn", k_avoid: "No soda. Dessert only if he ate dinner.", k_bath: "Shower every other night. Tonight is a shower night.", k_sleep: "One chapter of his book, lights out by 8:45", k_comfort: "Space first, then a snack and a joke", k_sick: "If he says his stomach hurts, check if he's worried about school first. Fever means call me." },
-    teen: { k_temp: "Will never wear a coat. Make sure one's in the car.", k_layers: "Under 50: coat in the car at least.", k_meals: "Anything with rice\nFrozen dumplings\nPizza night is fine", k_snacks: "Whatever's in the pantry, not the cookies for the bake sale", k_avoid: "No energy drinks.", k_bath: "Their call.", k_sleep: "Phone charges in the kitchen", k_comfort: "Food and no questions", k_sick: "Advil is fine. Fever over 101, call me." }
+    toddler: { k_temp: "Runs cold. Always one more layer than you think.", k_layers: "70°F and up: t-shirt. 60s: long sleeves. 45 to 60: fleece. Under 45: winter coat, hat and mittens. Rain: rain jacket and boots.", k_meals: "Mac and cheese with peas\nBean and cheese quesadilla\nScrambled eggs and toast", k_snacks: "Apple slices, cheese stick, Goldfish", k_avoid: "No nuts (allergy). One cup of juice a day, max.", k_bath: "Every other night, after dinner. Skip it if it's past 7:30 or they're overtired. A washcloth wipe-down is fine.", k_sleep: "Sleep sack, white noise on, door open a crack", k_comfort: "Bunny, a back rub, and singing You Are My Sunshine", k_sick: "Take their temperature first. Children's Tylenol is in the top cabinet, dose is on the box by weight. Call me if it's over 101.", k_nap: "Naps at 1 for about an hour and a half. Room dark, white noise on, sleep sack.", k_potty: "Diapers. Change right before nap and bed." },
+    napdrop: { k_temp: "Runs cold. One more layer than you think.", k_layers: "70°F and up: t-shirt. 60s: long sleeves. 45 to 60: fleece. Under 45: winter coat, hat and mittens. Rain: rain jacket and boots.", k_meals: "Quesadilla and fruit\nMac and cheese\nBreakfast for dinner", k_snacks: "Cheese and crackers, banana, Goldfish", k_avoid: "No nuts (allergy). Nothing sweet after 3.", k_bath: "Every other night after dinner. Skip it on no-nap days if they're falling apart.", k_sleep: "Two books, stuffed animal, door open a crack", k_comfort: "Lap time, a sip of water and a back rub", k_sick: "Temperature first. Fever over 101, call me.", k_nap: "Some days yes, some days no. Try a nap at 1. If they're not asleep by 1:20, it's quiet time in their room instead, and bedtime moves 30 minutes earlier. No naps after 3, or bedtime is a fight.", k_potty: "Underwear in the day, pull-up for nap and night. Potty before leaving the house." },
+    preschool: { k_temp: "Runs cold. Hates hats, so hood up instead.", k_layers: "70°F and up: t-shirt. 60s: long sleeves. 45 to 60: fleece. Under 45: puffy coat and mittens. Rain: rain boots.", k_meals: "Chicken nuggets and carrots\nPasta with butter\nPancakes for dinner is allowed", k_snacks: "Yogurt pouch, banana, pretzels", k_avoid: "No candy after 4.", k_bath: "Every night, bubbles are a treat. Skip if past 8.", k_sleep: "Night light on, two books, door open a crack", k_comfort: "Her blankie and a cup of water", k_sick: "Temperature first. Fever over 101 means call me.", k_quiet: "An hour in their room after lunch with books or puzzles. They don't have to sleep. No screens.", k_potty: "Fully potty trained. Remind them before the car." },
+    school: { k_temp: "Runs warm. Will say he's not cold. He is a little cold.", k_layers: "60s and up: t-shirt and a hoodie in the bag. 45 to 60: hoodie on. Under 45: real coat, no arguing.", k_meals: "Tacos\nGrilled cheese and tomato soup\nLeftover pizza is fine", k_snacks: "Granola bar, apple, popcorn", k_avoid: "No soda. Dessert only if he ate dinner.", k_bath: "Shower every other night. Tonight is a shower night.", k_sleep: "One chapter of his book, lights out by 8:45", k_comfort: "Space first, then a snack and a joke", k_sick: "If he says his stomach hurts, check if he's worried about school first. Fever means call me.", k_school: "Homework before screens. 30 minutes of screens on school nights, more on weekends." },
+    teen: { k_temp: "Will never wear a coat. Make sure one's in the car.", k_layers: "Under 50: coat in the car at least.", k_meals: "Anything with rice\nFrozen dumplings\nPizza night is fine", k_snacks: "Whatever's in the pantry, not the cookies for the bake sale", k_avoid: "No energy drinks.", k_bath: "Their call.", k_sleep: "Phone charges in the kitchen", k_comfort: "Food and no questions", k_sick: "Advil is fine. Fever over 101, call me.", k_rules: "Home by 9 on school nights, 10:30 on weekends. Texts when leaving a friend's. Phone charges in the kitchen at 10." }
   };
   const copy = o => JSON.parse(JSON.stringify(o));
   let kidSeq = 3;
@@ -677,7 +679,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       '<div class="kidrow" data-i="' + i + '">' +
       '<label class="kphoto" aria-label="Add a photo of ' + kidName(k) + '">' + kidAv(k, 56) + '<input type="file" accept="image/*" data-kphoto="' + i + '"><span class="kcam">+</span></label>' +
       '<input type="text" data-kname="' + i + '" value="' + kidName(k) + '" aria-label="Child\'s name">' +
-      '<select data-kage="' + i + '" aria-label="' + kidName(k) + '\'s age">' + AGE_ORDER.map(a => '<option value="' + a + '"' + (a === k.age ? " selected" : "") + '>' + { toddler: "Age 1\u20133", preschool: "Age 4\u20135", school: "Age 6\u201312", teen: "Age 13\u201317" }[a] + '</option>').join("") + '</select>' +
+      '<select data-kage="' + i + '" aria-label="' + kidName(k) + '\'s age">' + AGE_ORDER.map(a => '<option value="' + a + '"' + (a === k.age ? " selected" : "") + '>' + { toddler: "Age 1\u20132 \u00b7 naps", napdrop: "Age 3 \u00b7 dropping naps", preschool: "Age 4\u20135", school: "Age 6\u201312", teen: "Age 13\u201317" }[a] + '</option>').join("") + '</select>' +
       '<select data-kpro="' + i + '" aria-label="' + kidName(k) + '\'s pronouns">' + [["she", "She / her"], ["he", "He / him"], ["they", "They / them"]].map(o => '<option value="' + o[0] + '"' + (o[0] === (k.pro || "they") ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select>' +
       (state.kids.length > 1 ? '<button class="xbtn" type="button" data-kdel="' + i + '" aria-label="Remove ' + kidName(k) + '">×</button>' : '<span></span>') + '</div>').join("");
   }
@@ -713,6 +715,12 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     ]},
     { kid: true, title: "Bath, sleep and feeling okay", desc: "The calls Dad makes in the moment.", items: [
       { q: 1, id: "k_bath", src: "Bath", t: k => "When does " + k + " get a bath, and when is it okay to skip?" },
+      { q: 1, id: "k_nap", ages: ["toddler"], src: "Naps", t: k => "When does " + k + " nap, and for how long?" },
+      { q: 1, id: "k_nap", ages: ["napdrop"], src: "Naps", t: k => k + " is dropping naps. What's the plan on days they won't nap?" },
+      { id: "k_quiet", ages: ["preschool"], src: "Quiet time", t: k => "What does quiet time look like for " + k + "?" },
+      { id: "k_potty", ages: ["toddler", "napdrop", "preschool"], line: true, src: "Potty", t: k => "Diapers, pull-ups or underwear for " + k + "? Any potty routine?" },
+      { q: 1, id: "k_school", ages: ["school"], src: "Homework and screens", t: k => "Homework and screen rules for " + k },
+      { q: 1, id: "k_rules", ages: ["teen"], src: "Curfew and phone", t: k => "Curfew, phone and going-out rules for " + k },
       { id: "k_sleep", line: true, src: "Sleep", t: k => "What does " + k + " need to fall asleep?" },
       { q: 1, id: "k_comfort", line: true, src: "Comfort", t: k => "What calms " + k + " down?" },
       { id: "k_sick", src: "Health", t: k => "If " + k + " seems sick or hurt" }
@@ -806,7 +814,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     $("#kidTabs").hidden = !s.kid;
     if (s.kid) $("#kidTabs").innerHTML = '<span class="muted">Answering for</span>' + state.kids.map((k, i) => '<button type="button" data-ktab="' + i + '" aria-pressed="' + (i === state.kidTab) + '">' + kidAv(k) + kidName(k) + '</button>').join("");
     if (s.qa) { renderQA(); return finishSection(s); }
-    $("#qPanel").innerHTML = s.items.filter(i => !quick || i.q).map(i => {
+    $("#qPanel").innerHTML = s.items.filter(i => (!quick || i.q) && (!s.kid || !i.ages || i.ages.includes(kid.age))).map(i => {
       const label = s.kid ? i.t(kidName(kid)) : i.t;
       const val = s.kid ? kid.a[i.id] : state.answers[i.id];
       if (s.kid || i.free) {
@@ -888,9 +896,9 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     const rows = [["Warmth", p.warmth], ["Rules and follow-through", p.demand], ["Emotion coaching", p.coach], ["Lets kids decide", p.autonomy], ["Harsh discipline", p.harsh, 1], ["Gives in", p.lenient, 1]];
     $("#bars").innerHTML = rows.map(r => '<div class="bar"><span>' + r[0] + '</span><div class="track"><div class="fill' + (r[2] ? " sun" : "") + '" style="width:' + r[1] + '%"></div></div><span>' + r[1] + '</span></div>').join("");
     $("#isms").innerHTML = isms().map(m => '<span class="chip">“' + esc(m) + '”</span>').join("");
-    const f = [["Age", k => AGES[k.age]], ["Runs", k => k.a.k_temp], ["Layers", k => k.a.k_layers], ["Go-to meals", k => lines(k.a.k_meals).join(", ")], ["Snacks", k => k.a.k_snacks], ["Avoid", k => k.a.k_avoid], ["Bath", k => k.a.k_bath], ["Sleep", k => k.a.k_sleep], ["Comfort", k => k.a.k_comfort], ["Sick or hurt", k => k.a.k_sick]];
+    const f = [["Age", k => AGES[k.age]], ["Runs", k => k.a.k_temp], ["Layers", k => k.a.k_layers], ["Go-to meals", k => lines(k.a.k_meals).join(", ")], ["Snacks", k => k.a.k_snacks], ["Avoid", k => k.a.k_avoid], ["Bath", k => k.a.k_bath], ["Naps", k => k.a.k_nap], ["Quiet time", k => k.a.k_quiet], ["Potty", k => k.a.k_potty], ["Homework and screens", k => k.a.k_school], ["Curfew and phone", k => k.a.k_rules], ["Sleep", k => k.a.k_sleep], ["Comfort", k => k.a.k_comfort], ["Sick or hurt", k => k.a.k_sick]];
     $("#little").innerHTML = '<tr><th></th>' + state.kids.map(k => '<th scope="col">' + kidTag(k) + '</th>').join("") + '</tr>' +
-      f.map(r => '<tr><th scope="row">' + r[0] + '</th>' + state.kids.map(k => '<td>' + esc(r[1](k) || "") + '</td>').join("") + '</tr>').join("");
+      f.filter(r => state.kids.some(k => r[1](k))).map(r => '<tr><th scope="row">' + r[0] + '</th>' + state.kids.map(k => '<td>' + esc(r[1](k) || "") + '</td>').join("") + '</tr>').join("");
     paintAvatars();
   }
 
@@ -930,11 +938,12 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
   });
   const ROUTINES = {
     toddler: [["nap", "13:00", "about 1.5 hours"], ["snack", "15:30", "apple slices and crackers"], ["meal", "17:30", "mac and cheese with peas"], ["bath", "18:30", "quick, no hair wash"], ["bed", "19:00", "2 books, bunny, white noise"]],
+    napdrop: [["nap", "13:00", "try a nap; if not asleep by 1:20, quiet time instead"], ["snack", "15:30", "cheese and crackers"], ["meal", "17:30", "quesadilla and fruit"], ["bath", "18:30", "quick, skip if no nap and melting down"], ["bed", "19:00", "7:00 on no-nap days, 7:30 if they napped"]],
     preschool: [["quiet", "13:30", "1 hour, books in room"], ["snack", "15:30", "yogurt or fruit"], ["meal", "17:30", "chicken nuggets and carrots"], ["bath", "18:45", "bubbles are okay"], ["bed", "19:30", "2 books, night light on"]],
     school: [["homework", "16:00", "reading log and a math sheet"], ["screens", "17:00", "30 minutes max"], ["meal", "17:30", "tacos, already made"], ["bath", "19:30", "quick shower"], ["bed", "20:45", "one chapter, lights out"]],
     teen: [["homework", "16:30", "check it's done before any plans"], ["meal", "18:30", "frozen dumplings"], ["curfew", "21:00", "texts when leaving a friend's"], ["phone", "22:00", "phone charges in the kitchen"]]
   };
-  const HINT = { toddler: "Nap, snack, dinner, bath and an early bedtime.", preschool: "Quiet time instead of a nap, and a bedtime routine.", school: "Homework, screen limits and a school-night bedtime.", teen: "Homework, curfew and phone rules." };
+  const HINT = { toddler: "Nap, snack, dinner, bath and an early bedtime.", napdrop: "Maybe a nap, otherwise quiet time, and an earlier bedtime on no-nap days.", preschool: "Quiet time instead of a nap, and a bedtime routine.", school: "Homework, screen limits and a school-night bedtime.", teen: "Homework, curfew and phone rules." };
 
   // ---------- handoff ----------
   let builtSig = null;
@@ -979,7 +988,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
 
   // Weather tips the agent suggests from today's forecast, ages and each kid's quirks. Tap to add one to the notes for Dad.
   function wxTipList(temp, sky) {
-    const tips = [], kids = state.kids, little = kids.filter(k => k.age === "toddler" || k.age === "preschool");
+    const tips = [], kids = state.kids, little = kids.filter(isLittle);
     const nm = list => list.map(k => k.name || "your child").join(" and ");
     const backMin = toMin($("#hBack").value || "17:00"), leaveMin = toMin($("#hLeave").value || "12:00");
     const pastSunset = backMin >= 17 * 60 || backMin < leaveMin;
@@ -1204,7 +1213,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
   state.usedQ = new Set();
   function freshFor(kid, count) {
     const k = kidName(kid), out = [];
-    const pool = WEIRD[(kid.age === "toddler" || kid.age === "preschool") ? "little" : "big"];
+    const pool = WEIRD[isLittle(kid) ? "little" : "big"];
     for (let i = 0; i < pool.length && out.length < count; i++) {
       const key = kid.id + ":p" + i; if (state.usedQ.has(key)) continue;
       state.usedQ.add(key); out.push({ cat: pool[i][0], kid, s: pron(kid, pool[i][1](k)), a: pron(kid, pool[i][2](k)) });
