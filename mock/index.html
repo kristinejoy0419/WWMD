@@ -208,6 +208,24 @@ input[type=time] { font: inherit; color: var(--ink); background: var(--surface);
 .returning p { margin: 0; color: var(--muted); }
 .returning .panel { text-align: left; margin-top: 10px; }
 .linkbtn.strong { color: var(--plum); font-weight: 700; font-size: inherit; }
+.cropper { position: fixed; inset: 0; z-index: 50; background: rgba(10, 8, 14, .72); display: grid; place-items: center; padding: 16px; }
+.cropper[hidden] { display: none; }
+.cropcard { background: var(--surface); border-radius: 20px; padding: 20px; width: min(340px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cropview { width: 240px; height: 240px; border-radius: 50%; overflow: hidden; position: relative; background: var(--bg); touch-action: none; cursor: grab; box-shadow: 0 0 0 3px var(--plum); }
+.cropview img { position: absolute; left: 0; top: 0; max-width: none; user-select: none; pointer-events: none; }
+.cropzoom { display: flex; align-items: center; gap: 10px; width: 100%; font-weight: 700; color: var(--muted); }
+.cropzoom input { flex: 1; accent-color: var(--plum); }
+.asker { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.asker .muted { font-size: .85rem; margin-right: 2px; }
+.asker button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: 600 .82rem var(--body); cursor: pointer; }
+.asker button[aria-pressed="true"] { background: var(--plum); border-color: var(--plum); color: var(--bg); }
+.why { display: block; margin-top: 6px; font-size: .85rem; color: var(--muted); }
+.whyin { margin-top: 8px; }
+.whyin input { width: 100%; }
+.profiles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: -4px 0 12px; }
+.profiles .muted { font-size: .82rem; }
+.profiles button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 12px; font: 600 .82rem var(--body); cursor: pointer; }
+.profiles button[aria-pressed="true"] { background: var(--plum-soft); border-color: var(--plum); color: var(--plum); }
 .composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
 /* Notes */
@@ -280,12 +298,22 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
 <body>
 
 <div class="wrap">
-  <h1 class="apptitle">What would <em>Mom</em> do?</h1>
+  <h1 class="apptitle">What would <em data-name>Mom</em> do?</h1>
   <div class="mockbar">
     <span class="tag">Clickable mock · sample data</span>
     <span class="muted">Answers and Mom's replies are simulated</span>
   </div>
 
+  <div class="profiles" id="profiles" role="group" aria-label="Whose answers"></div>
+  <div class="cropper" id="cropper" hidden role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+    <div class="cropcard">
+      <h3 id="cropTitle">Position your photo</h3>
+      <p class="muted" style="font-size:.85rem;margin:0">Drag to move. Use the slider to zoom in or out.</p>
+      <div class="cropview" id="cropView"><img id="cropImg" alt="" draggable="false"></div>
+      <label class="cropzoom"><span aria-hidden="true">−</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></label>
+      <div class="row" style="justify-content:space-between;width:100%"><button type="button" class="linkbtn" id="cropCancel">Cancel</button><button type="button" class="btn" id="cropSave">Save photo</button></div>
+    </div>
+  </div>
   <div class="viewsw" role="tablist" aria-label="Who is using the app">
     <button role="tab" id="vMom" aria-selected="true">Mom view</button>
     <button role="tab" id="vCare" aria-selected="false">Dad / caregiver view</button>
@@ -352,7 +380,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
   <!-- 2 QUESTIONNAIRE -->
   <section class="screen" id="quiz" hidden>
     <div>
-      <p class="eyebrow">Step 2 of 6 · <span id="lenLabel">Full · 10 min</span> · Section <span id="secNum">1</span> of <span id="secTot">6</span></p>
+      <p class="eyebrow">Step 2 of 6 · <span id="lenLabel">Full · 10 min</span><span id="qRound"></span> · Section <span id="secNum">1</span> of <span id="secTot">6</span></p>
       <h2 id="secTitle"></h2>
       <p class="muted" id="secDesc"></p>
     </div>
@@ -399,6 +427,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       <h3>Mom-isms</h3>
       <p class="muted">The things you always say. Your agent uses these so it sounds like you.</p>
       <div class="chips" id="isms"></div>
+      <div id="whys"></div>
     </div>
     <div class="panel">
       <h3>The little things</h3>
@@ -528,6 +557,14 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
         <p class="muted">Mom-checked answers when she's covered it. 80% sure is enough to act. Anything else gets the safe call.</p>
       </div>
     </div>
+    <div class="asker" role="group" aria-label="Who's asking">
+      <span class="muted">Who's asking?</span>
+      <button type="button" data-asker="partner" aria-pressed="true">Dad / partner</button>
+      <button type="button" data-asker="grand" aria-pressed="false">Grandparent</button>
+      <button type="button" data-asker="sitter" aria-pressed="false">Babysitter</button>
+      <button type="button" data-asker="sibling" aria-pressed="false">Older sibling</button>
+      <button type="button" data-asker="kid" aria-pressed="false">A kid</button>
+    </div>
     <div class="panel chat" id="chat"></div>
     <div class="suggest" id="suggest"></div>
     <form class="composer" id="composer">
@@ -603,6 +640,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
 
   // ---------- data ----------
   const AGES = { toddler: "Toddler (1–2), still napping", napdrop: "Little (3), dropping naps", preschool: "Preschooler (4–5), no nap", school: "School age (6–12)", teen: "Teen (13–17)" };
+  const AGE_SHORT = { toddler: "Age 1\u20132", napdrop: "Age 3", preschool: "Age 4\u20135", school: "Age 6\u201312", teen: "Teen" };
   const AGE_ORDER = ["toddler", "napdrop", "preschool", "school", "teen"];
   const isLittle = k => k.age === "toddler" || k.age === "napdrop" || k.age === "preschool";
   const LITTLE = {
@@ -653,7 +691,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     screens.forEach(s => { $("#" + s).hidden = s !== id; });
     $$("#rail button").forEach(b => b.setAttribute("aria-current", String(b.dataset.go === id)));
     if (id === "home") renderKids();
-    if (id === "quiz") renderSection();
+    if (id === "quiz") { if (state.qDone) { state.qDone = false; state.sec = 0; state.kidTab = 0; newQuestionRound(); } renderSection(); }
     if (id === "profile") renderProfile();
     if (id === "check") renderCheck();
     if (id === "ask") { paintCareLogin(); if (state.careIn) renderAsk(); }
@@ -667,10 +705,61 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
   window.addEventListener("hashchange", () => go(hashId()));
 
   // ---------- photos + name ----------
-  function readPhoto(file, done) { if (!file) return; const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(file); }
+  function readPhoto(file, done) { if (!file) return; const r = new FileReader(); r.onload = () => cropPhoto(r.result, done); r.readAsDataURL(file); }
+  // Zoom and drag the photo inside the circle, then save a square crop.
+  function cropPhoto(url, done) {
+    const dlg = $("#cropper"), img = $("#cropImg"), zoom = $("#cropZoom"), V = 240;
+    let z = 1, x = 0, y = 0, base = 1, drag = null;
+    const clamp = () => {
+      const w = img.naturalWidth * base * z, h = img.naturalHeight * base * z;
+      x = Math.min(0, Math.max(V - w, x)); y = Math.min(0, Math.max(V - h, y));
+      img.style.width = w + "px"; img.style.height = h + "px"; img.style.transform = "translate(" + x + "px," + y + "px)";
+    };
+    img.onload = () => {
+      base = V / Math.min(img.naturalWidth, img.naturalHeight); z = 1; zoom.value = 1;
+      x = (V - img.naturalWidth * base) / 2; y = (V - img.naturalHeight * base) / 2; clamp();
+    };
+    img.src = url; dlg.hidden = false; document.body.style.overflow = "hidden";
+    zoom.oninput = () => {
+      const nz = +zoom.value, cx = V / 2, cy = V / 2;
+      x = cx - (cx - x) * nz / z; y = cy - (cy - y) * nz / z; z = nz; clamp();
+    };
+    const view = $("#cropView");
+    view.onpointerdown = e => { drag = { sx: e.clientX, sy: e.clientY, x, y }; view.setPointerCapture(e.pointerId); };
+    view.onpointermove = e => { if (!drag) return; x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; clamp(); };
+    view.onpointerup = view.onpointercancel = () => { drag = null; };
+    view.onwheel = e => { e.preventDefault(); zoom.value = Math.min(4, Math.max(1, z - e.deltaY / 400)); zoom.oninput(); };
+    const close = () => { dlg.hidden = true; document.body.style.overflow = ""; };
+    $("#cropCancel").onclick = close;
+    $("#cropSave").onclick = () => {
+      const out = 480, c = document.createElement("canvas"); c.width = c.height = out;
+      const k = out / V, sc = base * z;
+      c.getContext("2d").drawImage(img, -x / sc, -y / sc, V / sc, V / sc, 0, 0, out, out);
+      close(); done(c.toDataURL("image/jpeg", .88));
+    };
+  }
   $("#photoInput").addEventListener("change", e => readPhoto(e.target.files[0], url => { state.photo = url; paintMomPhoto(); paintAvatars(); }));
   function paintMomPhoto() { if (state.photo) { $("#photoBox").classList.add("has"); $("#photoHint").innerHTML = '<img alt="Mom" src="' + state.photo + '">'; } }
   if ($("#momName")) $("#momName").addEventListener("input", e => { state.name = e.target.value.trim() || "Mom"; $$("[data-name]").forEach(n => n.textContent = state.name); paintAvatars(); });
+  // Several people can each keep their own answers (Mom, Grandma, Dad). The kids are shared.
+  const DEFAULT_ANSWERS = copy(state.answers);
+  state.profiles = [{ name: "Mom" }, { name: "Grandma" }, { name: "Dad" }];
+  state.prof = 0;
+  function saveProfile() { const p = state.profiles[state.prof]; p.answers = copy(state.answers); p.qa = copy(state.qa || []); p.why = copy(state.why || {}); }
+  function renderProfiles() {
+    $("#profiles").innerHTML = '<span class="muted">Whose answers:</span>' + state.profiles.map((p, i) => '<button type="button" data-prof="' + i + '" aria-pressed="' + (i === state.prof) + '">' + esc(p.name) + '</button>').join("") + '<button type="button" data-prof="add">+ Add</button>';
+  }
+  $("#profiles").addEventListener("click", e => {
+    const b = e.target.closest("[data-prof]"); if (!b) return;
+    saveProfile();
+    if (b.dataset.prof === "add") { state.profiles.push({ name: "Auntie " + (state.profiles.length - 2) }); state.prof = state.profiles.length - 1; }
+    else state.prof = +b.dataset.prof;
+    const p = state.profiles[state.prof];
+    if (p.answers) { state.answers = copy(p.answers); state.qa = copy(p.qa); state.why = copy(p.why); }
+    else { state.answers = copy(DEFAULT_ANSWERS); state.qa = []; state.why = {}; }
+    state.name = p.name; $$("[data-name]").forEach(n => n.textContent = state.name);
+    state.quiz = null; state.round = 1; renderProfiles(); paintAvatars(); go(hashId() || "home");
+  });
   function paintAvatars() { $$("[data-avatar], .av").forEach(a => { a.innerHTML = state.photo ? '<img alt="" src="' + state.photo + '">' : esc(state.name[0].toUpperCase()); }); }
 
   // ---------- kids ----------
@@ -712,6 +801,13 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       { q: 1, id: "k_meals", src: "Food", t: k => "Go-to meals " + k + " always eats" },
       { id: "k_snacks", line: true, src: "Food", t: k => k + "'s go-to snacks" },
       { q: 1, id: "k_avoid", line: true, src: "Food", t: k => "Allergies or foods to avoid" }
+    ], more: [
+      { id: "k_picky", line: true, src: "Food", t: k => "What if " + k + " won't eat what's served?", ex: "One bite to try, then they can have bread and fruit. No cooking a second dinner." },
+      { id: "k_bag", line: true, src: "Out and about", t: k => "What goes in the bag when " + k + " leaves the house?", ex: "Water, a snack, wipes, a change of clothes, the hoodie." },
+      { id: "k_sun", line: true, src: "Clothes", t: k => "Sunscreen, hats and sunglasses for " + k, ex: "Sunscreen before going out if it's sunny, even in winter. Hat at the park." },
+      { id: "k_shoes", line: true, src: "Clothes", t: k => "Which shoes and jacket does " + k + " wear by default?", ex: "Sneakers and the blue fleece. Rain boots only when it's actually raining." },
+      { id: "k_treats", line: true, src: "Food", t: k => "Treats: how much, and when is it a yes?", ex: "One treat a day, after dinner. Weekends can be two." },
+      { id: "k_drinks", line: true, src: "Food", t: k => "What can " + k + " drink, and how much?", ex: "Water all day, milk with dinner, one small juice." }
     ]},
     { kid: true, title: "Bath, sleep and feeling okay", desc: "The calls Dad makes in the moment.", items: [
       { q: 1, id: "k_bath", src: "Bath", t: k => "When does " + k + " get a bath, and when is it okay to skip?" },
@@ -724,16 +820,34 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       { id: "k_sleep", line: true, src: "Sleep", t: k => "What does " + k + " need to fall asleep?" },
       { q: 1, id: "k_comfort", line: true, src: "Comfort", t: k => "What calms " + k + " down?" },
       { id: "k_sick", src: "Health", t: k => "If " + k + " seems sick or hurt" }
+    ], more: [
+      { id: "k_wake", line: true, src: "Morning", t: k => "What time does " + k + " wake up, and what happens first?", ex: "Around 6:45. Milk and a show while you make breakfast." },
+      { id: "k_teeth", line: true, src: "Bedtime", t: k => "Teeth, hair and pajamas: what's the routine?", ex: "Brush for two minutes with the song, pajamas, then books." },
+      { id: "k_wakes", line: true, src: "Sleep", t: k => "If " + k + " wakes up at night, what do you do?", ex: "Walk them back, a sip of water, back rub for a minute. Don't bring them to our bed." },
+      { id: "k_meltdown", line: true, src: "Comfort", t: k => "Meltdown in public: what do you do?", ex: "Get down to their level, take them somewhere quiet, wait it out. No bribes." },
+      { id: "k_scared", line: true, src: "Comfort", t: k => "Is " + k + " scared of anything?", ex: "The vacuum and thunder. Headphones and a hug help." },
+      { id: "k_screens", line: true, src: "Screens", t: k => "When does " + k + " get a show or the tablet?", ex: "One show while dinner is cooking. Tablet only on long car rides." },
+      { id: "k_hurt", line: true, src: "Health", t: k => "Bumps and scrapes: when is it a bandage, and when do you call?", ex: "Wash, bandage, hug. Call me if there's a lot of blood, a hit to the head, or they can't put weight on it." }
     ]},
     { title: "Warmth and connection", desc: "How you show care and respond to your kids. Answered once for all your kids.", items: [
       { q: 1, id: "w1", src: "PSDQ · Authoritative", t: "You comfort and show understanding when your child is upset.", ex: 5 },
       { id: "w2", src: "PSDQ · Authoritative", t: "You give praise when your child behaves well.", ex: 4 },
       { q: 1, id: "w3", src: "PSDQ · Authoritative", t: "You ask for your child's opinion when making family plans.", ex: 4 }
+    ], more: [
+      { id: "w4", src: "PSDQ · Authoritative", t: "You hug or kiss your child, just because.", ex: 5 },
+      { id: "w5", src: "APQ · Involvement", t: "You play games or do something fun with your kids.", ex: 4 },
+      { id: "w6", src: "APQ · Positive parenting", t: "You tell your child when you like how they're helping.", ex: 4 },
+      { id: "w7", src: "PSDQ · Authoritative", t: "You know your child's friends and their parents.", ex: 4 }
     ]},
     { title: "Rules and expectations", desc: "How you set limits and follow through.", items: [
       { q: 1, id: "r1", src: "PSDQ · Authoritative", t: "You explain the reasons behind the rules you set.", ex: 5 },
       { q: 1, id: "r2", src: "APQ · Inconsistent discipline", t: "You threaten a punishment and then don't follow through.", ex: 2 },
       { id: "r3", src: "APQ · Monitoring", t: "You know where your kids are and who they're with.", ex: 5 }
+    ], more: [
+      { id: "r4", src: "PSDQ · Authoritative", t: "You give your child a heads-up before a change in plans.", ex: 4 },
+      { id: "r5", src: "APQ · Inconsistent discipline", t: "Your child talks you out of a consequence.", ex: 2 },
+      { id: "r6", src: "APQ · Monitoring", t: "Your kids have chores that are theirs to do.", ex: 3 },
+      { id: "r7", src: "PSDQ · Permissive", t: "You let bedtime slide when they push back.", ex: 2 }
     ]},
     { title: "Discipline in the moment", desc: "What happens when a child misbehaves.", items: [
       { q: 1, id: "d1", src: "PSDQ · Authoritarian", t: "You yell or raise your voice when your child misbehaves.", ex: 2 },
@@ -742,8 +856,20 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       { q: 1, id: "con_hit", free: true, line: true, src: "Your consequences", t: "Hitting, kicking or biting a sibling", ex: "Straight to your room. No tablets for the rest of the day." },
       { q: 1, id: "con_refuse", free: true, line: true, src: "Your consequences", t: "Refusing a bath, bed, dinner or homework", ex: "It happens anyway. Say it once, calmly, and walk them through it." },
       { id: "con_listen", free: true, line: true, src: "Your consequences", t: "Not listening or talking back", ex: "One warning. Then screens are done for the night." }
+    ], more: [
+      { id: "d4", src: "PSDQ · Authoritarian", t: "You spank or grab your child to get them to listen.", ex: 1 },
+      { id: "d5", src: "PSDQ · Authoritative", t: "You use a calm time-out or break to reset.", ex: 4 },
+      { id: "con_lie", free: true, line: true, src: "Your consequences", t: "Lying about something", ex: "We talk about it, and they lose the thing they lied about for a day." },
+      { id: "con_mess", free: true, line: true, src: "Your consequences", t: "Making a mess on purpose", ex: "They clean it up, with help if they're little. No toys until it's done." },
+      { id: "con_screen", free: true, line: true, src: "Your consequences", t: "Won't turn off the TV or tablet", ex: "I count to three, then it's off and no screens tomorrow." }
     ]},
-    { title: "Big feelings and your voice", desc: "How you handle emotions, plus what makes you sound like you.", items: [
+    { title: "Big feelings and your voice", desc: "How you handle emotions, plus what makes you sound like you.", more: [
+      { id: "e3", src: "Gottman · Emotion coaching", t: "You name the feeling for your child (\"you're frustrated\").", ex: 4 },
+      { id: "e4", src: "Gottman · Dismissing", t: "You tell your child to stop crying.", ex: 2 },
+      { id: "e5", src: "Barber · Psychological control", t: "You go quiet or cold when your child disappoints you.", ex: 2 },
+      { id: "brag", free: true, line: true, src: "Voice", t: "How do you celebrate a win?", ex: "Dance party in the kitchen, and they pick dinner." },
+      { id: "calm", free: true, line: true, src: "Voice", t: "What do you do when you're losing your cool?", ex: "Say \"Mom needs a minute,\" step out, breathe, come back." }
+    ], items: [
       { q: 1, id: "e1", src: "Gottman · Emotion coaching", t: "You treat a child's sadness or anger as a chance to talk and teach.", ex: 4 },
       { id: "e2", src: "Barber · Psychological control", t: "You use guilt (\"after all I do for you\") to change behavior.", ex: 2 },
       { q: 1, id: "isms", free: true, src: "Voice", t: "What do you always say?", ex: "Use your words.\nWe don't quit in the middle of a season.\nI'm not mad, I'm disappointed.\nGo outside and get some air." },
@@ -752,11 +878,45 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
   ];
   sections.push({ qa: true, title: "Your common Q&A", desc: "Questions you get asked all the time. Add your answer once, and Ask Mom uses it word for word.", items: [] });
   state.qa = [
-    { q: "Can they have a sleepover?", a: "Only on weekends, and I need to know the parents first." },
+    { q: "Can they have a sleepover?", a: "Only on weekends, and I need to know the parents first.", why: "They're wrecked the next day, and I want to know who's in charge." },
     { q: "Where's the Tylenol?", a: "Top cabinet, left of the sink. Dose is on the box by weight." },
-    { q: "Can friends come over?", a: "Yes if homework's done. Two friends max, and they stay downstairs." }
+    { q: "Can friends come over?", a: "Yes if homework's done. Two friends max, and they stay downstairs.", why: "More than two and nobody's actually watching them." }
   ];
-  sections.forEach(s => s.items.forEach(i => { if (!s.kid) state.answers[i.id] = i.ex; }));
+  sections.forEach(s => (s.items.concat(s.more || [])).forEach(i => { if (!s.kid) state.answers[i.id] = i.ex; }));
+  // Each time Mom comes back to the questionnaire after finishing it, she gets questions she hasn't seen yet.
+  state.qPass = 0; state.qDone = false; state.qSeen = new Set(); state.qSet = null;
+  // When a section's written questions run out, new ones are made from everyday situations, so a round never repeats.
+  const SITS = ["a rainy morning", "a long car ride", "dinner at a restaurant", "a birthday party", "a doctor's visit", "a snow day", "a beach day", "a playdate at a friend's", "a day at Grandma's", "a flight", "a sick day at home", "the first really hot day", "a late night out", "a haircut", "a grocery run", "a wedding", "a camping trip", "a power outage", "a movie theater", "the first day back at school"];
+  const MOMENTS = ["your kids fight over the same toy", "someone says a bad word", "a kid won't share with a friend", "they beg for something at the store", "one sibling gets a bigger piece", "they want to quit an activity", "a kid yells \"I hate you\"", "they refuse the car seat or seatbelt", "the whining won't stop", "they ask for their own phone", "they break something and hide it", "they're rude to a grandparent", "they wake up way too early", "they want to sleep in your bed", "they lie about brushing their teeth", "they hit a friend at the park", "they won't leave the playground", "they're glued to a screen at a friend's house", "they get a bad grade and hide it", "they get left out by friends"];
+  const genAt = {};
+  function genItems(s, si, n) {
+    const out = [];
+    genAt[si] = genAt[si] || 0;
+    while (out.length < n) {
+      const j = genAt[si]++;
+      if (s.kid) {
+        const sit = SITS[j % SITS.length], v = Math.floor(j / SITS.length) % 2;
+        const tpl = si === 0 ? (v ? k => "What should " + k + " wear for " + sit + "?" : k => "What does " + k + " need for " + sit + "?")
+                             : (v ? k => "What usually goes wrong for " + k + " during " + sit + "?" : k => "How do you keep " + k + " happy during " + sit + "?");
+        out.push({ id: "g" + si + "_" + j, line: true, src: "New situation", t: tpl });
+      } else {
+        // one shared counter across the parenting sections, so two sections never ask the same thing
+        const g = genAt.m = (genAt.m || 0) + 1, m = MOMENTS[(g - 1) % MOMENTS.length], f = ["what do you do?", "what do you say first?", "what's the consequence?", "what would you want Dad to do?", "how do you keep your cool?", "what do you say afterward, once everyone is calm?"][Math.floor((g - 1) / MOMENTS.length) % 6];
+        out.push({ id: "gm_" + g, free: true, line: true, src: "New situation", t: "When " + m + ", " + f, ex: "" });
+      }
+    }
+    return out;
+  }
+  function newQuestionRound() {
+    state.qPass++; state.qSet = {};
+    sections.forEach((s, si) => {
+      if (s.qa) return;
+      const pool = s.items.concat(s.more || []), fresh = pool.filter(i => !state.qSeen.has(i.id + "|" + i.t.toString()));
+      const want = s.items.length;
+      state.qSet[si] = fresh.length >= want ? fresh.slice(0, want) : fresh.concat(genItems(s, si, want - fresh.length));
+    });
+  }
+  function itemsFor(s, si) { return state.qSet && state.qSet[si] ? state.qSet[si] : s.items; }
   // Tap-to-pick answers. Picking one adds it to the text field below, which stays editable for detail.
   const OPTS = {
     k_temp: ["Runs cold", "Runs warm", "Just right"],
@@ -808,13 +968,16 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     $("#secTitle").textContent = s.title;
     $("#secDesc").textContent = s.desc;
     $("#lenLabel").textContent = quick ? "Quick · 5 min" : "Full · 10 min";
+    $("#qRound").textContent = state.qPass ? " · Round " + (state.qPass + 1) + ", new questions" : "";
     $("#quickNote").hidden = !quick;
     $("#prog").style.width = ((state.sec + 1) / sections.length * 100) + "%";
     $("#perkText").textContent = perks[Math.min(state.sec, perks.length - 1)];
     $("#kidTabs").hidden = !s.kid;
     if (s.kid) $("#kidTabs").innerHTML = '<span class="muted">Answering for</span>' + state.kids.map((k, i) => '<button type="button" data-ktab="' + i + '" aria-pressed="' + (i === state.kidTab) + '">' + kidAv(k) + kidName(k) + '</button>').join("");
     if (s.qa) { renderQA(); return finishSection(s); }
-    $("#qPanel").innerHTML = s.items.filter(i => (!quick || i.q) && (!s.kid || !i.ages || i.ages.includes(kid.age))).map(i => {
+    const shown = itemsFor(s, state.sec).filter(i => (state.qPass > 0 || !quick || i.q) && (!s.kid || !i.ages || i.ages.includes(kid.age)));
+    shown.forEach(i => { state.qSeen.add(i.id + "|" + i.t.toString()); if (s.kid && kid.a[i.id] == null && i.ex) kid.a[i.id] = i.ex; });
+    $("#qPanel").innerHTML = shown.map(i => {
       const label = s.kid ? i.t(kidName(kid)) : i.t;
       const val = s.kid ? kid.a[i.id] : state.answers[i.id];
       if (s.kid || i.free) {
@@ -840,10 +1003,12 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     $("#qPanel").innerHTML = '<p class="muted">Anything Dad or the sitter asks you over and over? Add it here.</p>' +
       state.qa.map((x, i) => '<div class="qa" data-qa="' + i + '"><div class="field" style="max-width:none"><label for="qaq' + i + '">Question</label><input type="text" id="qaq' + i + '" data-qaq="' + i + '" value="' + esc(x.q) + '" placeholder="Can they have a sleepover?"></div>' +
         '<div class="field" style="max-width:none"><label for="qaa' + i + '">Your answer</label><textarea id="qaa' + i + '" data-qaa="' + i + '" placeholder="How you\'d answer it">' + esc(x.a) + '</textarea></div>' +
+        '<div class="field" style="max-width:none"><label for="qaw' + i + '">Why? One line (optional)</label><input type="text" id="qaw' + i + '" data-qaw="' + i + '" value="' + esc(x.why || "") + '" placeholder="So Ask Mom can explain it, not just say it"></div>' +
         '<button type="button" class="linkbtn" data-qadel="' + i + '">Remove</button></div>').join("") +
       '<button type="button" class="btn ghost" id="addQA">+ Add a Q&amp;A</button>';
     $$("#qPanel [data-qaq]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaq].q = el.value; }));
     $$("#qPanel [data-qaa]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaa].a = el.value; }));
+    $$("#qPanel [data-qaw]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaw].why = el.value; }));
     $$("#qPanel [data-qadel]").forEach(el => el.addEventListener("click", () => { state.qa.splice(+el.dataset.qadel, 1); renderQA(); }));
     $("#addQA").onclick = () => { state.qa.push({ q: "", a: "" }); renderQA(); const qs = $$("#qPanel [data-qaq]"); qs[qs.length - 1].focus(); };
   }
@@ -862,7 +1027,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     const s = sections[state.sec];
     if (s.kid && state.kidTab < state.kids.length - 1) state.kidTab++;
     else if (state.sec < sections.length - 1) { state.sec++; state.kidTab = 0; }
-    else return go("profile");
+    else { state.qDone = true; return go("profile"); }
     renderSection(); window.scrollTo(0, 0);
   };
   $$("input[name=len]").forEach(r => r.addEventListener("change", () => { state.len = r.value; }));
@@ -896,6 +1061,8 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     const rows = [["Warmth", p.warmth], ["Rules and follow-through", p.demand], ["Emotion coaching", p.coach], ["Lets kids decide", p.autonomy], ["Harsh discipline", p.harsh, 1], ["Gives in", p.lenient, 1]];
     $("#bars").innerHTML = rows.map(r => '<div class="bar"><span>' + r[0] + '</span><div class="track"><div class="fill' + (r[2] ? " sun" : "") + '" style="width:' + r[1] + '%"></div></div><span>' + r[1] + '</span></div>').join("");
     $("#isms").innerHTML = isms().map(m => '<span class="chip">“' + esc(m) + '”</span>').join("");
+    const whys = Object.entries(state.why || {}).filter(([, w]) => w).concat((state.qa || []).filter(x => x.why).map(x => [x.q, x.why])).slice(0, 6);
+    $("#whys").innerHTML = whys.length ? '<h4 style="margin:14px 0 6px">Your reasoning</h4><ul class="heads">' + whys.map(([q, w]) => '<li><b>' + esc(q.replace(/^“|”$/g, "")) + '</b> ' + esc(w) + '</li>').join("") + '</ul>' : "";
     const f = [["Age", k => AGES[k.age]], ["Runs", k => k.a.k_temp], ["Layers", k => k.a.k_layers], ["Go-to meals", k => lines(k.a.k_meals).join(", ")], ["Snacks", k => k.a.k_snacks], ["Avoid", k => k.a.k_avoid], ["Bath", k => k.a.k_bath], ["Naps", k => k.a.k_nap], ["Quiet time", k => k.a.k_quiet], ["Potty", k => k.a.k_potty], ["Homework and screens", k => k.a.k_school], ["Curfew and phone", k => k.a.k_rules], ["Sleep", k => k.a.k_sleep], ["Comfort", k => k.a.k_comfort], ["Sick or hurt", k => k.a.k_sick]];
     $("#little").innerHTML = '<tr><th></th>' + state.kids.map(k => '<th scope="col">' + kidTag(k) + '</th>').join("") + '</tr>' +
       f.filter(r => state.kids.some(k => r[1](k))).map(r => '<tr><th scope="row">' + r[0] + '</th>' + state.kids.map(k => '<td>' + esc(r[1](k) || "") + '</td>').join("") + '</tr>').join("");
@@ -1177,6 +1344,21 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       ["Pick your battles", k => k + " dyed their hair blue in the bathroom sink.", k => "It's hair, it grows back. " + k + " cleans the sink tonight and asks first next time."],
       ["Routine", k => k + " wants to skip dinner and just eat cereal.", k => "Dinner first, cereal tomorrow morning. One bite of everything."]
     ],
+    teen: [
+      ["Trust", k => k + " wants to drive three friends to a concert an hour away.", k => "Not yet. One friend, daytime, local first. Earn the long drive."],
+      ["Pick your battles", k => k + " wants a nose piercing for their birthday.", k => "Let's talk at 16. Ears are fine now. It's their body, but not this year."],
+      ["Safety", k => k + " is at a party and texts that the ride home has been drinking.", k => "Call me or Dad, no questions asked tonight. We come get you. We talk tomorrow, and you're not in trouble for calling."],
+      ["Make it right", k => k + " posted an embarrassing photo of their sibling.", k => "It comes down now, and " + k + " apologizes in person. Phone goes in the kitchen tonight."],
+      ["Routine", k => k + " wants to pull an all-nighter for a video game tournament.", k => "Weekend only, and only if Saturday chores are done. School nights, no."],
+      ["Money", k => k + " spent $60 of their birthday money on skins in a game.", k => "Their money, their call. But no asking for more until next birthday."]
+    ],
+    tiny: [
+      ["Pick your battles", k => k + " will only wear rain boots, every day, even in the sun.", k => "Fine. Socks under them, and sneakers in the bag for the park."],
+      ["Routine", k => k + " fell asleep in the car at 4pm, an hour before dinner.", k => "Let them sleep 20 minutes, then wake them. Late naps wreck bedtime."],
+      ["Make it right", k => k + " drew on the wall with a permanent marker.", k => "Markers go up high. " + k + " helps scrub with a wet cloth. Calm voice, it's paint, not a crime."],
+      ["Imagination", k => k + " insists they're a dinosaur and will only roar, not talk.", k => "Roaring is fine at play. At dinner the dinosaur uses words for one minute to say what they want."],
+      ["Safety", k => k + " figured out how to open the front door.", k => "Chain lock up high, today. Tell them outside is only with a grown-up, every time."]
+    ],
     multi: [
       ["Siblings", () => "The kids glued their hands together to be twins.", () => "Warm soapy water, no panic. Then they're apart for 30 minutes, separate rooms."],
       ["Siblings", () => "The kids want a sleepover in the same bed tonight.", () => "Yes on a weekend, no on a school night. Tonight they can read together for 15 minutes, then their own beds."]
@@ -1213,7 +1395,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
   state.usedQ = new Set();
   function freshFor(kid, count) {
     const k = kidName(kid), out = [];
-    const pool = WEIRD[isLittle(kid) ? "little" : "big"];
+    const pool = WEIRD[kid.age === "teen" ? "teen" : (kid.age === "toddler" || kid.age === "napdrop") ? "tiny" : isLittle(kid) ? "little" : "big"];
     for (let i = 0; i < pool.length && out.length < count; i++) {
       const key = kid.id + ":p" + i; if (state.usedQ.has(key)) continue;
       state.usedQ.add(key); out.push({ cat: pool[i][0], kid, s: pron(kid, pool[i][1](k)), a: pron(kid, pool[i][2](k)) });
@@ -1226,6 +1408,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     }
     return out;
   }
+  const WHY_HINT = { "Pick your battles": "e.g. It's harmless, and they get to choose something", "Make it right": "e.g. They fix what they break, that's how they learn", Safety: "e.g. Safety isn't up for debate", Routine: "e.g. Sleep keeps everyone sane", Imagination: "e.g. Pretend play is how they figure things out", Siblings: "e.g. Same rule for both, so nobody feels picked on", Trust: "e.g. Freedom grows as they show they can handle it", Money: "e.g. They learn more from a bad buy than a lecture" };
   function roundList() {
     if (state.quiz && state.quiz.round === state.round && state.quiz.sig === sig()) return state.quiz.list;
     const multi = state.kids.length > 1;
@@ -1250,10 +1433,12 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
     $("#ageLabel").innerHTML = state.kids.map(kidTag).join(" ");
     const list = roundList();
     $("#scenarios").innerHTML = list.map((x, i) =>
-      '<div class="scenario"><div class="row"><span class="eyebrow">' + x.cat + '</span>' + (x.kid ? kidTag(x.kid) : (x.cat === "Juggling" ? state.kids.map(kidTag).join("") : "")) + '</div>' +
+      '<div class="scenario"><div class="row"><span class="eyebrow">' + x.cat + (x.kid ? ' \u00b7 ' + AGE_SHORT[x.kid.age] : '') + '</span>' + (x.kid ? kidTag(x.kid) : (x.cat === "Juggling" ? state.kids.map(kidTag).join("") : "")) + '</div>' +
       '<p class="dadtext">“' + x.s + '”</p>' +
       '<div class="bubble"><div class="av"></div><p><span class="guess">Your agent guesses</span>' + x.a + '</p></div>' +
-      '<div class="grade" data-i="' + i + '"><button class="yes">Same as me</button><button class="close">Close</button><button class="no">Not what I\'d say</button></div></div>').join("");
+      '<div class="grade" data-i="' + i + '"><button class="yes">Same as me</button><button class="close">Close</button><button class="no">Not what I\'d say</button></div>' +
+      '<div class="field whyin"><label for="why' + i + '">Why? One line, so your agent learns your reasoning (optional)</label><input type="text" id="why' + i + '" data-why="' + i + '" value="' + esc((state.why || {})[x.s] || "") + '" placeholder="' + esc(WHY_HINT[x.cat] || "What matters to you here?") + '"></div></div>').join("");
+    $$("#scenarios [data-why]").forEach(f => f.addEventListener("input", () => { state.why = state.why || {}; state.why[list[f.dataset.why].s] = f.value.trim(); }));
     paintAvatars();
     state.grades = {};
     $("#scorePanel").hidden = true;
@@ -1333,7 +1518,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       if (kid) return { a: kidReply(pq, kid, h) || "Same as usual for " + kidName(kid) + ".", ok: true };
     }
     const own = matchQA(q);
-    if (own) return { a: esc(own.a), ok: true, own: true, conf: 99 };
+    if (own) return { a: esc(own.a) + (own.why ? '<span class="why">Why: ' + esc(own.why) + '</span>' : ""), ok: true, own: true, conf: 99 };
     const beh = behavior(q, h);
     if (beh) return beh;
     if (/when (are|will) you|\b(back|home)\b\?/i.test(q)) return { a: "Around " + t12(h.back) + ". You've got this. Text me only if " + esc(h.textIf || "it's urgent") + ".", ok: true };
@@ -1431,11 +1616,32 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       '<div class="meter" aria-label="Fair questions"><i style="width:' + own + '%"></i></div><p class="muted" style="font-size:.82rem">' +
       (total === 0 ? "Goal: only ask what's not in the plan. Mom sees this when she's back. \ud83d\ude09" : own >= 80 ? "Nice. Real questions only. \ud83d\udcaa" : own >= 50 ? "Some of these were in the plan. Mom will see this. \ud83d\udc40" : "Mom is going to see this scorecard. \ud83d\ude2c") + '</p>';
   }
+  // Fit the wording to whoever is asking: a partner, a grandparent, a sitter, an older sibling or one of the kids.
+  state.asker = "partner";
+  $$("[data-asker]").forEach(b => b.addEventListener("click", () => {
+    state.asker = b.dataset.asker; $$("[data-asker]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    $("#askInput").placeholder = state.asker === "kid" ? "What do you want to ask?" : "What's going on?";
+  }));
+  const ADULT_LINES = /[^.]*\b(You're the adult|You're in charge|you're in charge|You've got this|make the call|Don't argue|don't negotiate|sign-off|Grown-up call)\b[^.]*\.\s*/g;
+  function forAsker(r) {
+    const who = state.asker, inCharge = esc(H().who || "Dad");
+    if (who === "partner") return r;
+    if (r.urgent && (who === "kid" || who === "sibling")) { r.a = "<b>Get a grown-up right now.</b> If no grown-up is there, call 911." + (who === "sibling" ? " Then: " + r.a : ""); return r; }
+    if (who === "kid") {
+      const core = r.a.replace(ADULT_LINES, "").trim() || "That one's up to " + inCharge + ".";
+      r.a = esc(state.name) + " says: " + core + " <b>Check with " + inCharge + " before you do it.</b>"; return r;
+    }
+    r.a = r.a.replace(/You're the adult here, so make the call\./g, "You're in charge right now, so make the call.").replace(/You're the adult\./g, "You're in charge.");
+    if (who === "sibling") r.a += " If anyone gets hurt or you're not sure, call " + inCharge + " or " + esc(state.name) + ".";
+    if (who === "sitter") r.a += " Thanks for keeping them safe.";
+    if (who === "grand") r.a = r.a.replace(/My rule:/g, "Our rule at home:");
+    return r;
+  }
   function ask(q) {
     if (!q.trim()) return;
     const c = $("#chat");
     c.insertAdjacentHTML("beforeend", '<div class="me">' + esc(q) + '</div>');
-    const r = reply(q);
+    const r = forAsker(reply(q));
     if (r.ok && !r.conf) r.conf = confOf(q);
     // No weaponized incompetence: call out questions the plan or common sense already answers.
     const topic = topicOf(q);
@@ -1468,6 +1674,7 @@ Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
   renderKids();
   // Always open at the very top. The screen ids double as URL anchors, so the browser would otherwise jump down to them.
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  renderProfiles();
   go(hashId() || "home");
   window.addEventListener("load", () => setTimeout(() => window.scrollTo(0, 0), 0));
   window.addEventListener("pageshow", () => window.scrollTo(0, 0));
