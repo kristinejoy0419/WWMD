@@ -147,6 +147,11 @@ textarea { min-height: 80px; resize: vertical; }
 .quad div.on { background: var(--plum-soft); border-color: var(--plum); }
 .quad b { font-family: var(--display); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wxtips h4 { margin: 0 0 2px; font-size: .95rem; }
+.wxtips ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wxtips li button { width: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; background: transparent; color: var(--ink); border: 1px dashed var(--plum); border-radius: 12px; padding: 8px 12px; font: 500 .9rem/1.35 var(--body); cursor: pointer; }
+.wxtips li button b { color: var(--plum); }
+.wxtips li button[aria-pressed="true"] { border-style: solid; background: var(--plum-soft); }
 .chip { background: var(--sun-soft); color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: .88rem; }
 
 /* Quiz */
@@ -470,6 +475,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
         <div class="field"><label for="hBack">You're back around</label><input type="time" id="hBack" value="21:30"></div>
         <div class="field wide"><label for="hWhere">Where are the kids?</label><input type="text" id="hWhere" value="Home, San Jose, CA" placeholder="Home, Grandma's, the park…"></div>
         <div class="forecast wide" id="forecast" aria-live="polite"></div>
+        <div class="wxtips wide" id="wxTips" hidden></div>
         <input type="hidden" id="hTemp" value="58"><input type="hidden" id="hSky" value="Sunny">
       </div>
     </div>
@@ -479,7 +485,8 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       <div id="routines" class="kroutines"></div>
     </div>
     <div class="panel">
-      <div class="field" style="max-width:none"><label for="hNotes">Anything different today?</label><textarea id="hNotes">Niko is teething, frozen washcloth helps. Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
+      <div class="field" style="max-width:none"><label for="hNotes">Anything different today?</label><textarea id="hNotes">Niko is teething, frozen washcloth helps.
+Max has a spelling test tomorrow, quiz him once at dinner.</textarea></div>
       <div class="field" style="max-width:none"><label for="hNoText">Text me only if</label><input type="text" id="hNoText" value="fever over 101, an injury, or someone won't settle after 30 minutes"></div>
     </div>
     <p class="example">Example plan filled in.</p>
@@ -962,10 +969,43 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       let hsh = 0; for (const ch of where.toLowerCase()) hsh = (hsh * 31 + ch.charCodeAt(0)) % 9973;
       const sj = /san jose/i.test(where), temp = sj ? 58 : 35 + hsh % 50, sky = sj ? "Sunny" : SKIES[hsh % SKIES.length];
       $("#hTemp").value = temp; $("#hSky").value = sky; state.handoff = null;
+      renderWxTips(temp, sky);
       $("#forecast").innerHTML = '<span class="big">' + ICON[sky] + ' ' + temp + '\u00b0F</span><span><b>' + sky + '</b> in ' + esc(where) + '<br><span class="muted">Forecast for ' + t12($("#hLeave").value) + '\u2013' + t12($("#hBack").value) + ', checked automatically</span></span>';
     }, 500);
   }
   ["hWhere", "hLeave", "hBack"].forEach(id => $("#" + id).addEventListener("change", lookupForecast));
+
+  // Weather tips the agent suggests from today's forecast, ages and each kid's quirks. Tap to add one to the notes for Dad.
+  function wxTipList(temp, sky) {
+    const tips = [], kids = state.kids, little = kids.filter(k => k.age === "toddler" || k.age === "preschool");
+    const nm = list => list.map(k => k.name || "your child").join(" and ");
+    const backMin = toMin($("#hBack").value || "17:00"), leaveMin = toMin($("#hLeave").value || "12:00");
+    const pastSunset = backMin >= 17 * 60 || backMin < leaveMin;
+    const evening = temp - (sky === "Sunny" ? 10 : 6);
+    if (sky === "Sunny" && temp >= 55) tips.push("Sunscreen on " + (little.length ? nm(little) : "the kids") + " before going outside, even if it feels cool. Hats for the park.");
+    if (pastSunset && evening < 60) tips.push("It drops to about " + evening + "\u00b0F after sunset. Grab hoodies if you're out past 5.");
+    if (temp >= 80) tips.push("Hot one. Water bottles everywhere, shade at the park, and stay inside from noon to 3.");
+    if (temp < 45) tips.push("Cold. Coats, hats and mittens, and keep outside time short.");
+    if (sky === "Rainy") tips.push("Rain boots and jackets are by the door. Indoor backup: " + (little.length ? "blanket fort and play dough" : "board games or a movie") + ".");
+    if (sky === "Snowy") tips.push("Snow gear on before going out, and dry socks in the bag for after.");
+    if ((sky === "Cloudy" || sky === "Sunny") && temp >= 50 && temp < 80) tips.push("Good park weather. Burn energy outside before " + (little.length ? "nap" : "dinner") + ".");
+    kids.filter(k => /runs cold/i.test(k.a.k_temp || "")).forEach(k => tips.push((k.name || "Your child") + " runs cold, so one more layer than everyone else."));
+    kids.filter(k => /runs warm/i.test(k.a.k_temp || "")).forEach(k => tips.push((k.name || "Your child") + " runs warm. Don't overbundle, a light layer is enough."));
+    return tips.slice(0, 5);
+  }
+  function renderWxTips(temp, sky) {
+    const box = $("#wxTips"), tips = wxTipList(temp, sky);
+    box.hidden = !tips.length; if (!tips.length) return;
+    const notes = $("#hNotes").value;
+    box.innerHTML = '<h4>Weather tips for ' + esc($("#hWith").value.trim() || "Dad") + '</h4><span class="muted" style="font-size:.82rem">Based on today\'s forecast. Tap any to add it to your notes.</span><ul>' +
+      tips.map(t => { const on = notes.includes(t); return '<li><button type="button" aria-pressed="' + on + '" data-tip="' + esc(t) + '"><b>' + (on ? "\u2713" : "+") + '</b><span>' + esc(t) + '</span></button></li>'; }).join("") + '</ul>';
+  }
+  $("#wxTips").addEventListener("click", e => {
+    const b = e.target.closest("button[data-tip]"); if (!b) return;
+    const t = b.dataset.tip, n = $("#hNotes"), on = b.getAttribute("aria-pressed") === "true";
+    n.value = on ? n.value.split("\n").filter(l => l.trim() !== t).join("\n") : (n.value.trim() + "\n" + t).trim();
+    b.setAttribute("aria-pressed", String(!on)); b.querySelector("b").textContent = on ? "+" : "\u2713"; state.handoff = null;
+  });
   $("#hWhere").addEventListener("input", lookupForecast);
   $("#sendHandoff").onclick = () => { state.handoff = handoff(); $("#sentNote").hidden = false; };
   const H = () => state.handoff || handoff();
@@ -1256,7 +1296,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     const tips = [];
     // Only what's new today: Mom's notes and today's weather. The routine is already in the timeline,
     // and everyday rules (food, juggling) live in Ask Mom.
-    if (h.notes) h.notes.split(/(?<=[.!?])\s+/).filter(Boolean).forEach(n => tips.push(esc(n)));
+    if (h.notes) h.notes.split(/\n+/).map(n => n.trim()).filter(Boolean).forEach(n => tips.push(esc(n)));
     tips.push(wearShort(h));
     $("#plan").innerHTML = '<div class="row" style="justify-content:space-between"><div><p class="eyebrow">' + (h.kind === "night" ? "Tonight" : "Today") + '</p><h2>' + esc(h.who) + "'s game plan</h2></div><div class=\"kids-inline\">" + state.kids.map(k => kidTag(k)).join("") + '</div></div>' +
       '<ol class="timeline">' + rows.map(r => '<li class="' + (r.mom ? "mom" : "") + '"><time>' + t12(r.at) + '</time><span>' + (multi ? r.kids.map(k => kidAv(k)).join("") + " " : "") + r.label + '</span></li>').join("") + '</ol>';
