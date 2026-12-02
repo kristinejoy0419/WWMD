@@ -184,6 +184,10 @@ input[type=time] { font: inherit; color: var(--ink); background: var(--surface);
 .mysettings summary { cursor: pointer; color: var(--plum); font-weight: 600; font-size: .9rem; }
 .mysettings label { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: .92rem; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; }
+.returning { width: 100%; text-align: center; }
+.returning p { margin: 0; color: var(--muted); }
+.returning .panel { text-align: left; margin-top: 10px; }
+.linkbtn.strong { color: var(--plum); font-weight: 700; font-size: inherit; }
 .composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
 /* Notes */
@@ -285,6 +289,21 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
         <input type="file" id="photoInput" accept="image/*">
       </label>
       <p class="sub">Mom, tell us the little things only you know, like layers, food, baths and naps, and how you parent. Then Dad or any caregiver can ask what you would do, without calling you.</p>
+      <div class="returning" id="returning">
+        <p id="retAsk">Already set up? <button class="linkbtn strong" id="retOpen" type="button">Sign in</button></p>
+        <div class="panel signin" id="retPanel" hidden>
+          <h3>Welcome back</h3>
+          <div id="retStep1">
+            <div class="field" style="max-width:none"><label for="rEmail">Your email</label><input type="text" inputmode="email" id="rEmail" value="mom@example.com" autocomplete="email"></div>
+            <div class="row"><button class="btn" id="retSend" type="button">Email me a code</button></div>
+          </div>
+          <div id="retStep2" hidden>
+            <div class="field" style="max-width:none"><label for="rCode">Enter the 6-digit code sent to <span id="rTo"></span></label><input type="text" id="rCode" inputmode="numeric" maxlength="6" value="615204" autocomplete="one-time-code" class="code"></div>
+            <p class="muted" style="font-size:.85rem">Sample code for the mock. Any 6 digits work.</p>
+            <div class="row"><button class="btn" id="retIn" type="button">Sign in</button></div>
+          </div>
+        </div>
+      </div>
       <div class="field kidsfield">
         <label>Your kids</label>
         <span class="muted" style="font-size:.85rem">Tap a circle to add their photo. Each child gets their own routine, little-things answers and Dad questions for their age.</span>
@@ -955,6 +974,22 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     const done = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500); };
     try { navigator.clipboard.writeText(t).then(done, () => { selectText(); }); } catch (e) { selectText(); }
     function selectText() { const r = document.createRange(); r.selectNodeContents($("#shareLink")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = "Press Ctrl+C"; }
+  };
+
+  // ---------- Mom sign-in for returning users (visual only) ----------
+  $("#retOpen").onclick = () => { $("#retAsk").hidden = true; $("#retPanel").hidden = false; $("#rEmail").focus(); };
+  $("#retSend").onclick = () => {
+    const e = $("#rEmail").value.trim(); if (!e) return $("#rEmail").focus();
+    $("#rTo").textContent = e; $("#retStep1").hidden = true; $("#retStep2").hidden = false; $("#rCode").focus();
+  };
+  $("#retIn").onclick = () => {
+    if (!/^\d{6}$/.test($("#rCode").value.trim())) return $("#rCode").focus();
+    const e = $("#rTo").textContent;
+    $("#sEmail").value = e; $("#acct").hidden = true; $("#acctDone").hidden = false;
+    $("#savedAs").innerHTML = "Signed in as <b>" + esc(e) + "</b>";
+    $("#retPanel").hidden = true; $("#retAsk").hidden = false;
+    $("#retAsk").innerHTML = "Signed in as <b>" + esc(e) + "</b>";
+    go("profile");
   };
 
   // ---------- caregiver sign-in (visual only) ----------
