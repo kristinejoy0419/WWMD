@@ -797,80 +797,97 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     { kid: true, title: "Clothes and food", desc: "The small stuff only you know. This is what Dad asks about most.", items: [
       { q: 1, id: "k_temp", line: true, src: "Clothes", t: k => "Does " + k + " run warm or cold?" },
       { q: 1, id: "k_layers", src: "Clothes", t: k => "Your layering rule for " + k },
-      { q: 1, id: "k_meals", src: "Food", t: k => "Go-to meals " + k + " always eats" },
+      { q: 1, id: "k_meals", src: "Food", t: k => "Go-to meals " + k + " always eats", tod: k => "What does " + k + " eat at meals? Finger foods, a spoon, or both?" },
       { id: "k_snacks", line: true, src: "Food", t: k => k + "'s go-to snacks" },
-      { q: 1, id: "k_avoid", line: true, src: "Food", t: k => "Allergies or foods to avoid" }
+      { q: 1, id: "k_avoid", line: true, src: "Food", t: k => "Allergies or foods to avoid", tod: k => "Allergies, choking hazards and foods to avoid for " + k }
     ], more: [
-      { id: "k_picky", line: true, src: "Food", t: k => "What if " + k + " won't eat what's served?", ex: "One bite to try, then they can have bread and fruit. No cooking a second dinner." },
-      { id: "k_bag", line: true, src: "Out and about", t: k => "What goes in the bag when " + k + " leaves the house?", ex: "Water, a snack, wipes, a change of clothes, the hoodie." },
+      { id: "k_carseat", ages: ["toddler"], line: true, src: "Out and about", t: k => "Car seat and stroller: anything tricky with " + k + "?", ex: "Rear-facing. Chest clip at armpit level, no puffy coat under the straps." },
+      { id: "k_safe", ages: ["toddler"], line: true, src: "Safety", t: k => "What can " + k + " get into? Stairs, cabinets, the dog's bowl", ex: "Gate at the top of the stairs stays closed. Cabinet under the sink is locked. Watch the dog's water bowl." },
+      { id: "k_picky", line: true, src: "Food", t: k => "What if " + k + " won't eat what's served?", ex: "One bite to try, then they can have bread and fruit. No cooking a second dinner.", todEx: "Offer it twice, then yogurt and fruit. Toddlers eat less some days, and that's fine." },
+      { id: "k_bag", line: true, src: "Out and about", t: k => "What goes in the bag when " + k + " leaves the house?", ex: "Water, a snack, wipes, a change of clothes, the hoodie.", tod: k => "What goes in the diaper bag for " + k + "?", todEx: "Diapers, wipes, cream, a sippy cup, puffs, a spare outfit and the lovey." },
       { id: "k_sun", line: true, src: "Clothes", t: k => "Sunscreen, hats and sunglasses for " + k, ex: "Sunscreen before going out if it's sunny, even in winter. Hat at the park." },
       { id: "k_shoes", line: true, src: "Clothes", t: k => "Which shoes and jacket does " + k + " wear by default?", ex: "Sneakers and the blue fleece. Rain boots only when it's actually raining." },
-      { id: "k_treats", line: true, src: "Food", t: k => "Treats: how much, and when is it a yes?", ex: "One treat a day, after dinner. Weekends can be two." },
-      { id: "k_drinks", line: true, src: "Food", t: k => "What can " + k + " drink, and how much?", ex: "Water all day, milk with dinner, one small juice." }
+      { id: "k_treats", line: true, src: "Food", t: k => "Treats: how much, and when is it a yes?", ex: "One treat a day, after dinner. Weekends can be two.", tod: k => "Sweets for " + k + ": yes, no, or sometimes?", todEx: "Not really yet. A few puffs or a bite of banana is the treat." },
+      { id: "k_drinks", line: true, src: "Food", t: k => "What can " + k + " drink, and how much?", ex: "Water all day, milk with dinner, one small juice.", tod: k => "Bottle, sippy cup or open cup for " + k + "? Milk or water?", todEx: "Whole milk in a sippy cup with meals, water in between. No bottle in the crib." }
     ]},
     { kid: true, title: "Bath, sleep and feeling okay", desc: "The calls Dad makes in the moment.", items: [
       { q: 1, id: "k_bath", src: "Bath", t: k => "When does " + k + " get a bath, and when is it okay to skip?" },
       { q: 1, id: "k_nap", ages: ["toddler"], src: "Naps", t: k => "When does " + k + " nap, and for how long?" },
       { q: 1, id: "k_nap", ages: ["napdrop"], src: "Naps", t: k => k + " is dropping naps. What's the plan on days they won't nap?" },
       { id: "k_quiet", ages: ["preschool"], src: "Quiet time", t: k => "What does quiet time look like for " + k + "?" },
+      { q: 1, id: "k_paci", ages: ["toddler"], line: true, src: "Comfort", t: k => "Pacifier or lovey: when does " + k + " get it?", ex: "Pacifier only in the crib and the car. Bunny goes everywhere." },
       { id: "k_potty", ages: ["toddler", "napdrop", "preschool"], line: true, src: "Potty", t: k => "Diapers, pull-ups or underwear for " + k + "? Any potty routine?" },
       { q: 1, id: "k_school", ages: ["school"], src: "Homework and screens", t: k => "Homework and screen rules for " + k },
       { q: 1, id: "k_rules", ages: ["teen"], src: "Curfew and phone", t: k => "Curfew, phone and going-out rules for " + k },
-      { id: "k_sleep", line: true, src: "Sleep", t: k => "What does " + k + " need to fall asleep?" },
+      { id: "k_sleep", line: true, src: "Sleep", t: k => "What does " + k + " need to fall asleep?", tod: k => "What does " + k + " need to fall asleep? Pacifier, lovey, sleep sack, milk?" },
       { q: 1, id: "k_comfort", line: true, src: "Comfort", t: k => "What calms " + k + " down?" },
-      { id: "k_sick", src: "Health", t: k => "If " + k + " seems sick or hurt" }
+      { id: "k_sick", src: "Health", t: k => "If " + k + " seems sick or hurt", tod: k => "If " + k + " seems sick, is teething, or bumps their head" }
     ], more: [
       { id: "k_wake", line: true, src: "Morning", t: k => "What time does " + k + " wake up, and what happens first?", ex: "Around 6:45. Milk and a show while you make breakfast." },
-      { id: "k_teeth", line: true, src: "Bedtime", t: k => "Teeth, hair and pajamas: what's the routine?", ex: "Brush for two minutes with the song, pajamas, then books." },
-      { id: "k_wakes", line: true, src: "Sleep", t: k => "If " + k + " wakes up at night, what do you do?", ex: "Walk them back, a sip of water, back rub for a minute. Don't bring them to our bed." },
-      { id: "k_meltdown", line: true, src: "Comfort", t: k => "Meltdown in public: what do you do?", ex: "Get down to their level, take them somewhere quiet, wait it out. No bribes." },
+      { id: "k_teeth", line: true, src: "Bedtime", t: k => "Teeth, hair and pajamas: what's the routine?", ex: "Brush for two minutes with the song, pajamas, then books.", tod: k => "Teeth, diaper and pajamas: what's " + k + "'s bedtime routine?", todEx: "Finger brush on the teeth, fresh diaper and cream, sleep sack, two books, lights out." },
+      { id: "k_words", ages: ["toddler"], line: true, src: "Talking", t: k => "Words or signs " + k + " uses that Dad should know", ex: "\u201cBa\u201d is bottle or ball. \u201cUp\u201d means pick me up. Signs \u201cmore\u201d and \u201call done.\u201d" },
+      { id: "k_teething", ages: ["toddler"], line: true, src: "Health", t: k => "Teething: what helps " + k + "?", ex: "Frozen washcloth or the cold teether. Tylenol by weight only if they can't sleep." },
+      { id: "k_wakes", line: true, src: "Sleep", t: k => "If " + k + " wakes up at night, what do you do?", ex: "Walk them back, a sip of water, back rub for a minute. Don't bring them to our bed.", todEx: "Pat their back, pacifier back in, and leave. Only pick them up if they're sick." },
+      { id: "k_meltdown", line: true, src: "Comfort", t: k => "Meltdown in public: what do you do?", ex: "Get down to their level, take them somewhere quiet, wait it out. No bribes.", tod: k => "Tantrum in public: what do you do with " + k + "?", todEx: "Pick them up, go somewhere quiet, and hold them until it passes. No snacks as a bribe." },
       { id: "k_scared", line: true, src: "Comfort", t: k => "Is " + k + " scared of anything?", ex: "The vacuum and thunder. Headphones and a hug help." },
-      { id: "k_screens", line: true, src: "Screens", t: k => "When does " + k + " get a show or the tablet?", ex: "One show while dinner is cooking. Tablet only on long car rides." },
-      { id: "k_hurt", line: true, src: "Health", t: k => "Bumps and scrapes: when is it a bandage, and when do you call?", ex: "Wash, bandage, hug. Call me if there's a lot of blood, a hit to the head, or they can't put weight on it." }
+      { id: "k_screens", line: true, src: "Screens", t: k => "When does " + k + " get a show or the tablet?", ex: "One show while dinner is cooking. Tablet only on long car rides.", todEx: "No screens yet, except a video call with Grandma." },
+      { id: "k_hurt", line: true, src: "Health", t: k => "Bumps and scrapes: when is it a bandage, and when do you call?", ex: "Wash, bandage, hug. Call me if there's a lot of blood, a hit to the head, or they can't put weight on it.", tod: k => "Falls and bumps: when is it a hug, and when do you call?", todEx: "Hug and ice. Call me for a hit to the head with throwing up or extra sleepiness, or if they won't use an arm or leg." }
     ]},
     { title: "Warmth and connection", desc: "How you show care and respond to your kids. Answered once for all your kids.", items: [
       { q: 1, id: "w1", src: "PSDQ · Authoritative", t: "You comfort and show understanding when your child is upset.", ex: 5 },
       { id: "w2", src: "PSDQ · Authoritative", t: "You give praise when your child behaves well.", ex: 4 },
-      { q: 1, id: "w3", src: "PSDQ · Authoritative", t: "You ask for your child's opinion when making family plans.", ex: 4 }
+      { q: 1, id: "w3", big: 1, src: "PSDQ · Authoritative", t: "You ask for your child's opinion when making family plans.", ex: 4 },
+      { q: 1, id: "w8", todOnly: 1, src: "Toddler · Choices", t: "You give your toddler simple choices, like this cup or that one.", ex: 4 }
     ], more: [
       { id: "w4", src: "PSDQ · Authoritative", t: "You hug or kiss your child, just because.", ex: 5 },
       { id: "w5", src: "APQ · Involvement", t: "You play games or do something fun with your kids.", ex: 4 },
       { id: "w6", src: "APQ · Positive parenting", t: "You tell your child when you like how they're helping.", ex: 4 },
-      { id: "w7", src: "PSDQ · Authoritative", t: "You know your child's friends and their parents.", ex: 4 }
+      { id: "w7", big: 1, src: "PSDQ · Authoritative", t: "You know your child's friends and their parents.", ex: 4 },
+      { id: "w9", todOnly: 1, src: "Toddler · Play", t: "You get down on the floor and play at your toddler's level.", ex: 5 }
     ]},
     { title: "Rules and expectations", desc: "How you set limits and follow through.", items: [
       { q: 1, id: "r1", src: "PSDQ · Authoritative", t: "You explain the reasons behind the rules you set.", ex: 5 },
       { q: 1, id: "r2", src: "APQ · Inconsistent discipline", t: "You threaten a punishment and then don't follow through.", ex: 2 },
-      { id: "r3", src: "APQ · Monitoring", t: "You know where your kids are and who they're with.", ex: 5 }
+      { id: "r3", src: "APQ · Monitoring", t: "You know where your kids are and who they're with.", ex: 5 },
+      { q: 1, id: "r8", todOnly: 1, src: "Toddler · Limits", t: "You keep rules short and simple (\u201cgentle hands,\u201d \u201cfeet on the floor\u201d).", ex: 5 }
     ], more: [
       { id: "r4", src: "PSDQ · Authoritative", t: "You give your child a heads-up before a change in plans.", ex: 4 },
-      { id: "r5", src: "APQ · Inconsistent discipline", t: "Your child talks you out of a consequence.", ex: 2 },
-      { id: "r6", src: "APQ · Monitoring", t: "Your kids have chores that are theirs to do.", ex: 3 },
+      { id: "r5", big: 1, src: "APQ · Inconsistent discipline", t: "Your child talks you out of a consequence.", ex: 2 },
+      { id: "r6", big: 1, src: "APQ · Monitoring", t: "Your kids have chores that are theirs to do.", ex: 3 },
+      { id: "r9", todOnly: 1, src: "Toddler · Limits", t: "You childproof so you aren't saying \u201cno\u201d all day.", ex: 4 },
+      { id: "r10", todOnly: 1, src: "Toddler · Helping", t: "Your toddler has little jobs, like putting shoes in the basket.", ex: 3 },
       { id: "r7", src: "PSDQ · Permissive", t: "You let bedtime slide when they push back.", ex: 2 }
     ]},
     { title: "Discipline in the moment", desc: "What happens when a child misbehaves.", items: [
       { q: 1, id: "d1", src: "PSDQ · Authoritarian", t: "You yell or raise your voice when your child misbehaves.", ex: 2 },
-      { id: "d2", src: "PSDQ · Authoritarian", t: "You punish by taking privileges away with little explanation.", ex: 2 },
+      { id: "d2", big: 1, src: "PSDQ · Authoritarian", t: "You punish by taking privileges away with little explanation.", ex: 2 },
+      { id: "d6", todOnly: 1, src: "Toddler · Redirect", t: "You redirect your toddler to something else instead of punishing.", ex: 5 },
       { q: 1, id: "d3", src: "PSDQ · Permissive", t: "You give in when your child throws a fit.", ex: 1 },
-      { q: 1, id: "con_hit", free: true, line: true, src: "Your consequences", t: "Hitting, kicking or biting a sibling", ex: "Straight to your room. No tablets for the rest of the day." },
-      { q: 1, id: "con_refuse", free: true, line: true, src: "Your consequences", t: "Refusing a bath, bed, dinner or homework", ex: "It happens anyway. Say it once, calmly, and walk them through it." },
-      { id: "con_listen", free: true, line: true, src: "Your consequences", t: "Not listening or talking back", ex: "One warning. Then screens are done for the night." }
+      { q: 1, id: "con_hit", big: 1, free: true, line: true, src: "Your consequences", t: "Hitting, kicking or biting a sibling", ex: "Straight to your room. No tablets for the rest of the day." },
+      { q: 1, id: "con_refuse", big: 1, free: true, line: true, src: "Your consequences", t: "Refusing a bath, bed, dinner or homework", ex: "It happens anyway. Say it once, calmly, and walk them through it." },
+      { id: "con_listen", big: 1, free: true, line: true, src: "Your consequences", t: "Not listening or talking back", ex: "One warning. Then screens are done for the night." },
+      { q: 1, id: "con_bite", todOnly: 1, free: true, line: true, src: "Your toddler rules", t: "Biting, hitting or throwing at someone", ex: "Say \u201cno biting, biting hurts,\u201d set them down, and comfort the one who got hurt first." },
+      { q: 1, id: "con_fight", todOnly: 1, free: true, line: true, src: "Your toddler rules", t: "Fighting the diaper change, car seat or leaving the park", ex: "It happens anyway. Name it (\u201cyou're mad, it's time to go\u201d), then buckle them in." }
     ], more: [
       { id: "d4", src: "PSDQ · Authoritarian", t: "You spank or grab your child to get them to listen.", ex: 1 },
       { id: "d5", src: "PSDQ · Authoritative", t: "You use a calm time-out or break to reset.", ex: 4 },
-      { id: "con_lie", free: true, line: true, src: "Your consequences", t: "Lying about something", ex: "We talk about it, and they lose the thing they lied about for a day." },
+      { id: "con_run", todOnly: 1, free: true, line: true, src: "Your toddler rules", t: "Running off or not coming when called", ex: "Pick them up and carry them. Hands held in parking lots, no exceptions." },
+      { id: "con_throw", todOnly: 1, free: true, line: true, src: "Your toddler rules", t: "Throwing food or toys", ex: "One warning, then the meal or the toy is done." },
+      { id: "con_grab", todOnly: 1, free: true, line: true, src: "Your toddler rules", t: "Grabbing things that aren't safe (outlets, the stove, the dog's bowl)", ex: "A firm \u201cno, hot\u201d and move them away. Then hand them something they can have." },
+      { id: "con_lie", big: 1, free: true, line: true, src: "Your consequences", t: "Lying about something", ex: "We talk about it, and they lose the thing they lied about for a day." },
       { id: "con_mess", free: true, line: true, src: "Your consequences", t: "Making a mess on purpose", ex: "They clean it up, with help if they're little. No toys until it's done." },
-      { id: "con_screen", free: true, line: true, src: "Your consequences", t: "Won't turn off the TV or tablet", ex: "I count to three, then it's off and no screens tomorrow." }
+      { id: "con_screen", big: 1, free: true, line: true, src: "Your consequences", t: "Won't turn off the TV or tablet", ex: "I count to three, then it's off and no screens tomorrow." }
     ]},
     { title: "Big feelings and your voice", desc: "How you handle emotions, plus what makes you sound like you.", more: [
       { id: "e3", src: "Gottman · Emotion coaching", t: "You name the feeling for your child (\"you're frustrated\").", ex: 4 },
       { id: "e4", src: "Gottman · Dismissing", t: "You tell your child to stop crying.", ex: 2 },
-      { id: "e5", src: "Barber · Psychological control", t: "You go quiet or cold when your child disappoints you.", ex: 2 },
+      { id: "e7", todOnly: 1, src: "Toddler · Big feelings", t: "You stay close and calm through a tantrum instead of walking away.", ex: 4 },
+      { id: "e5", big: 1, src: "Barber · Psychological control", t: "You go quiet or cold when your child disappoints you.", ex: 2 },
       { id: "brag", free: true, line: true, src: "Voice", t: "How do you celebrate a win?", ex: "Dance party in the kitchen, and they pick dinner." },
       { id: "calm", free: true, line: true, src: "Voice", t: "What do you do when you're losing your cool?", ex: "Say \"Mom needs a minute,\" step out, breathe, come back." }
     ], items: [
       { q: 1, id: "e1", src: "Gottman · Emotion coaching", t: "You treat a child's sadness or anger as a chance to talk and teach.", ex: 4 },
-      { id: "e2", src: "Barber · Psychological control", t: "You use guilt (\"after all I do for you\") to change behavior.", ex: 2 },
+      { id: "e2", big: 1, src: "Barber · Psychological control", t: "You use guilt (\"after all I do for you\") to change behavior.", ex: 2 },
       { q: 1, id: "isms", free: true, src: "Voice", t: "What do you always say?", ex: "Use your words.\nWe don't quit in the middle of a season.\nI'm not mad, I'm disappointed.\nGo outside and get some air." },
       { id: "sib", free: true, src: "Siblings", t: "When more than one kid needs you at once, what do you do?", ex: "Youngest first, they can't calm down on their own yet. I tell the older one \"I see you, you're next\" and give them a job." }
     ]}
@@ -887,6 +904,8 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
   // When a section's written questions run out, new ones are made from everyday situations, so a round never repeats.
   const SITS = ["a rainy morning", "a long car ride", "dinner at a restaurant", "a birthday party", "a doctor's visit", "a snow day", "a beach day", "a playdate at a friend's", "a day at Grandma's", "a flight", "a sick day at home", "the first really hot day", "a late night out", "a haircut", "a grocery run", "a wedding", "a camping trip", "a power outage", "a movie theater", "the first day back at school"];
   const MOMENTS = ["your kids fight over the same toy", "someone says a bad word", "a kid won't share with a friend", "they beg for something at the store", "one sibling gets a bigger piece", "they want to quit an activity", "a kid yells \"I hate you\"", "they refuse the car seat or seatbelt", "the whining won't stop", "they ask for their own phone", "they break something and hide it", "they're rude to a grandparent", "they wake up way too early", "they want to sleep in your bed", "they lie about brushing their teeth", "they hit a friend at the park", "they won't leave the playground", "they're glued to a screen at a friend's house", "they get a bad grade and hide it", "they get left out by friends"];
+  const TSITS = ["a teething night", "daycare drop-off", "a long day with no nap", "a stroller walk", "a hot day at the park", "a visit to the zoo", "a playdate", "a doctor's visit", "a long car ride", "dinner at a restaurant", "a birthday party", "a flight", "a sick day at home", "a grocery run", "a haircut", "a day at Grandma's", "the beach", "a family wedding", "a power outage", "a rainy morning"];
+  const TMOMENTS = ["your toddler bites another kid", "they throw food on the floor", "they won't get in the car seat", "they scream when you leave the room", "they grab another kid's toy", "they won't let you change their diaper", "they climb on the table", "they melt down leaving the park", "they hit you during a tantrum", "they say no to everything", "they won't hold hands in the parking lot", "they pull the dog's tail", "they fight the nap", "they wake up crying at 2 AM", "they spit out every bite at dinner", "they run off at the store", "they won't give back the remote", "they cry at daycare drop-off", "they draw on the wall", "they want to be held all day"];
   const genAt = {};
   function genItems(s, si, n) {
     const out = [];
@@ -894,13 +913,16 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     while (out.length < n) {
       const j = genAt[si]++;
       if (s.kid) {
-        const sit = SITS[j % SITS.length], v = Math.floor(j / SITS.length) % 2;
-        const tpl = si === 0 ? (v ? k => "What should " + k + " wear for " + sit + "?" : k => "What does " + k + " need for " + sit + "?")
-                             : (v ? k => "What usually goes wrong for " + k + " during " + sit + "?" : k => "How do you keep " + k + " happy during " + sit + "?");
+        const v = Math.floor(j / SITS.length) % 2, sitOf = kd => (isTod(kd) ? TSITS : SITS)[j % SITS.length];
+        const tpl = si === 0 ? (v ? (k, kd) => "What should " + k + " wear for " + sitOf(kd) + "?" : (k, kd) => "What does " + k + " need for " + sitOf(kd) + "?")
+                             : (v ? (k, kd) => "What usually goes wrong for " + k + " during " + sitOf(kd) + "?" : (k, kd) => "How do you keep " + k + " happy during " + sitOf(kd) + "?");
         out.push({ id: "g" + si + "_" + j, line: true, src: "New situation", t: tpl });
       } else {
         // one shared counter across the parenting sections, so two sections never ask the same thing
-        const g = genAt.m = (genAt.m || 0) + 1, m = MOMENTS[(g - 1) % MOMENTS.length], f = ["what do you do?", "what do you say first?", "what's the consequence?", "what would you want Dad to do?", "how do you keep your cool?", "what do you say afterward, once everyone is calm?"][Math.floor((g - 1) / MOMENTS.length) % 6];
+        const g = genAt.m = (genAt.m || 0) + 1;
+        // toddler-only families get toddler moments; mixed families alternate
+        const useT = allTod() || (anyTod() && g % 2 === 1), c = useT ? (genAt.tm = (genAt.tm || 0) + 1) : (genAt.bm = (genAt.bm || 0) + 1);
+        const list = useT ? TMOMENTS : MOMENTS, m = list[(c - 1) % list.length], f = ["what do you do?", "what do you say first?", "what's the consequence?", "what would you want Dad to do?", "how do you keep your cool?", "what do you say afterward, once everyone is calm?"][Math.floor((c - 1) / list.length) % 6];
         out.push({ id: "gm_" + g, free: true, line: true, src: "New situation", t: "When " + m + ", " + f, ex: "" });
       }
     }
@@ -910,11 +932,15 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     state.qPass++; state.qSet = {};
     sections.forEach((s, si) => {
       if (s.qa) return;
-      const pool = s.items.concat(s.more || []), fresh = pool.filter(i => !state.qSeen.has(i.id + "|" + i.t.toString()));
-      const want = s.items.length;
+      const pool = s.items.concat(s.more || []).filter(i => s.kid || fitsFamily(i)), fresh = pool.filter(i => !state.qSeen.has(i.id + "|" + i.t.toString()));
+      const want = s.items.filter(i => s.kid || fitsFamily(i)).length;
       state.qSet[si] = fresh.length >= want ? fresh.slice(0, want) : fresh.concat(genItems(s, si, want - fresh.length));
     });
   }
+  const anyTod = () => state.kids.some(k => k.age === "toddler");
+  const allTod = () => state.kids.length > 0 && state.kids.every(k => k.age === "toddler");
+  const fitsFamily = i => !(i.todOnly && !anyTod()) && !(i.big && allTod());
+  const isTod = k => k && k.age === "toddler";
   function itemsFor(s, si) { return state.qSet && state.qSet[si] ? state.qSet[si] : s.items; }
   // Tap-to-pick answers. Picking one adds it to the text field below, which stays editable for detail.
   const OPTS = {
@@ -931,7 +957,21 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     con_refuse: ["It happens anyway", "One warning", "Lose screen time", "Do it together"],
     con_listen: ["One warning", "Screens are done", "Early bedtime", "Time-out"],
     isms: ["Use your words.", "Because I said so.", "I'm not mad, I'm disappointed.", "We don't quit in the middle."],
-    sib: ["Youngest first", "Separate them", "Give the older one a job", "Whoever's hurt first"]
+    sib: ["Youngest first", "Separate them", "Give the older one a job", "Whoever's hurt first"],
+    con_bite: ["Set them down", "\u201cGentle hands\u201d", "Comfort the other one first", "Short break on my lap"],
+    con_fight: ["It happens anyway", "Name the feeling", "Sing a song", "Hand them a toy"],
+    con_run: ["Carry them", "Hold hands", "Stroller straps on"],
+    con_throw: ["One warning", "Meal is done", "Toy goes up high"]
+  };
+  // Quick answers that fit a 1 to 2 year old better
+  const TOD_OPTS = {
+    k_meals: ["Cut-up pasta", "Scrambled eggs", "Banana", "Avocado", "Yogurt", "Soft veggies", "Pouches", "Shredded chicken"],
+    k_snacks: ["Puffs", "Banana", "Cheese cubes", "Yogurt melts", "Teething crackers", "Blueberries, halved"],
+    k_avoid: ["Quarter the grapes", "No whole nuts or popcorn", "No honey", "Nut allergy", "No juice"],
+    k_sleep: ["Sleep sack", "Pacifier", "Lovey", "White noise", "Milk before bed", "Rocking"],
+    k_comfort: ["Being held", "Pacifier", "Lovey", "Rocking", "A song", "Cold teether"],
+    k_sick: ["Temperature first", "Call me over 100.4", "Tylenol by weight", "Frozen washcloth for teeth"],
+    k_bath: ["Every night", "Every other night", "A wipe-down is fine", "Skip if it's past bedtime"]
   };
   const MULTILINE = { k_meals: 1, isms: 1 };
   const hasOpt = (val, o) => String(val || "").toLowerCase().includes(o.toLowerCase());
@@ -974,14 +1014,16 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     $("#kidTabs").hidden = !s.kid;
     if (s.kid) $("#kidTabs").innerHTML = '<span class="muted">Answering for</span>' + state.kids.map((k, i) => '<button type="button" data-ktab="' + i + '" aria-pressed="' + (i === state.kidTab) + '">' + kidAv(k) + kidName(k) + '</button>').join("");
     if (s.qa) { renderQA(); return finishSection(s); }
-    const shown = itemsFor(s, state.sec).filter(i => (state.qPass > 0 || !quick || i.q) && (!s.kid || !i.ages || i.ages.includes(kid.age)));
-    shown.forEach(i => { state.qSeen.add(i.id + "|" + i.t.toString()); if (s.kid && kid.a[i.id] == null && i.ex) kid.a[i.id] = i.ex; });
+    const shown = itemsFor(s, state.sec).filter(i => (state.qPass > 0 || !quick || i.q) && (s.kid ? (!i.ages || i.ages.includes(kid.age)) : fitsFamily(i)));
+    const exOf = i => (isTod(kid) && i.todEx) || i.ex;
+    shown.forEach(i => { state.qSeen.add(i.id + "|" + i.t.toString()); if (s.kid && kid.a[i.id] == null && exOf(i)) kid.a[i.id] = exOf(i); });
     $("#qPanel").innerHTML = shown.map(i => {
-      const label = s.kid ? i.t(kidName(kid)) : i.t;
+      const label = s.kid ? ((isTod(kid) && i.tod) || i.t)(kidName(kid), kid) : i.t;
+      const opts = (s.kid && isTod(kid) && TOD_OPTS[i.id]) || OPTS[i.id];
       const val = s.kid ? kid.a[i.id] : state.answers[i.id];
       if (s.kid || i.free) {
         const field = i.line ? '<input type="text" data-free="' + i.id + '" id="q-' + i.id + '" value="' + esc(val) + '">' : '<textarea data-free="' + i.id + '" id="q-' + i.id + '">' + esc(val) + '</textarea>';
-        const chips = OPTS[i.id] ? '<div class="pick" role="group" aria-label="Quick answers">' + OPTS[i.id].map(o => '<button type="button" data-pick="' + i.id + '" aria-pressed="' + hasOpt(val, o) + '">' + esc(o) + '</button>').join("") + '</div>' : "";
+        const chips = opts ? '<div class="pick" role="group" aria-label="Quick answers">' + opts.map(o => '<button type="button" data-pick="' + i.id + '" aria-pressed="' + hasOpt(val, o) + '">' + esc(o) + '</button>').join("") + '</div>' : "";
         return '<div class="q"><span class="src">' + i.src + '</span><label for="q-' + i.id + '"><b>' + label + '</b></label>' + chips + (chips ? '<span class="detail">Add detail (optional)</span>' : "") + field + '</div>';
       }
       return '<div class="q"><span class="src">' + i.src + '</span><b>' + label + '</b><div class="scale" role="radiogroup">' +
@@ -1576,13 +1618,14 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     if (/\b(hit|hits|hitting|kick|kicked|kicks|kicking|bit|bite|bites|biting|push|pushed|shoved|punched|slapped|scratched)\b/i.test(q)) {
       const who = named[0], other = named[1] || state.kids.find(k => k !== who);
       const W = who ? kidName(who) : "Whoever did it", O = other ? kidName(other) : "the other one";
-      return { a: "Check on " + O + " first. Then deal with " + W + " right now. " + (a.con_hit ? "My rule: " + esc(a.con_hit) + " " : "Go to your room, no tablets tonight. ") + "Don't argue or explain more than once. You're in charge, you don't need to wait for me.", conf: 96, ok: true };
+      const tRule = isTod(who) ? (a.con_bite ? "My rule: " + esc(a.con_bite) + " " : "Set them down, say \u201cgentle hands,\u201d and keep them close for a minute. ") : null;
+      return { a: "Check on " + O + " first. Then deal with " + W + " right now. " + (tRule || (a.con_hit ? "My rule: " + esc(a.con_hit) + " " : "Go to your room, no tablets tonight. ")) + "Don't argue or explain more than once. You're in charge, you don't need to wait for me.", conf: 96, ok: true };
     }
     if (!/\bsays\b/i.test(q) && /(doesn.t|does not|don.t|won.t|refuses|refusing|not going to|wants to wait)/i.test(q) && /(shower|bath|bed|sleep|eat|dinner|homework|brush|teeth|pajamas|wait (for|up))/i.test(q)) {
       const k = named[0] ? kidName(named[0]) : "They";
       let task = /shower|bath/i.test(q) ? "shower" : /bed|sleep|wait (for|up)/i.test(q) ? "bed" : /eat|dinner/i.test(q) ? "dinner" : /homework/i.test(q) ? "homework" : "it";
       const line = { shower: "Shower now. You can wait up for me in your pajamas for 10 minutes after.", bed: "Bedtime is bedtime. I'll kiss you when I get home.", dinner: "Dinner is what's on the table. Kitchen closes after.", homework: "Homework first, then anything else.", it: "This is happening now." }[task];
-      return { a: "Make it happen. You're the adult. " + k + " doesn't get to vote on this one. Say it once, calmly: \u201c" + line + "\u201d Then walk them to it. " + (a.con_refuse ? "My rule: " + esc(a.con_refuse) : ""), conf: 95, ok: true };
+      return { a: "Make it happen. You're the adult. " + k + " doesn't get to vote on this one. Say it once, calmly: \u201c" + line + "\u201d Then walk them to it. " + (isTod(named[0]) && a.con_fight ? "My rule: " + esc(a.con_fight) : a.con_refuse ? "My rule: " + esc(a.con_refuse) : ""), conf: 95, ok: true };
     }
     if (/talk(ing)? back|not listening|won.t listen|ignoring|whining|attitude|rude|tantrum|throwing a fit/i.test(q)) {
       return { a: "Follow through, calm voice, no bargaining. " + (a.con_listen ? "My rule: " + esc(a.con_listen) : "One warning, then screens are done for the night.") + " You're in charge.", conf: 94, ok: true };
