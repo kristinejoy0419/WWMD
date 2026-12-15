@@ -743,7 +743,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
   const DEFAULT_ANSWERS = copy(state.answers);
   state.profiles = [{ name: "Mom" }, { name: "Grandma" }, { name: "Dad" }];
   state.prof = 0;
-  function saveProfile() { const p = state.profiles[state.prof]; p.answers = copy(state.answers); p.qa = copy(state.qa || []); p.why = copy(state.why || {}); }
+  function saveProfile() { const p = state.profiles[state.prof]; p.answers = copy(state.answers); p.qa = copy(state.qa || []); p.qaEx = state.qaEx; p.why = copy(state.why || {}); }
   function renderProfiles() {
     $("#profiles").innerHTML = '<span class="muted">Whose answers:</span>' + state.profiles.map((p, i) => '<button type="button" data-prof="' + i + '" aria-pressed="' + (i === state.prof) + '">' + esc(p.name) + '</button>').join("") + '<button type="button" data-prof="add">+ Add</button>';
   }
@@ -753,8 +753,8 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     if (b.dataset.prof === "add") { state.profiles.push({ name: "Auntie " + (state.profiles.length - 2) }); state.prof = state.profiles.length - 1; }
     else state.prof = +b.dataset.prof;
     const p = state.profiles[state.prof];
-    if (p.answers) { state.answers = copy(p.answers); state.qa = copy(p.qa); state.why = copy(p.why); }
-    else { state.answers = copy(DEFAULT_ANSWERS); state.qa = []; state.why = {}; }
+    if (p.answers) { state.answers = copy(p.answers); state.qa = copy(p.qa); state.qaEx = !!p.qaEx; state.why = copy(p.why); }
+    else { state.answers = copy(DEFAULT_ANSWERS); state.qa = []; state.qaEx = true; state.why = {}; }
     state.name = p.name; $$("[data-name]").forEach(n => n.textContent = state.name);
     state.quiz = null; state.round = 1; renderProfiles(); paintAvatars(); go(hashId() || "home");
   });
@@ -816,7 +816,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       { id: "k_quiet", ages: ["preschool"], src: "Quiet time", t: k => "What does quiet time look like for " + k + "?" },
       { q: 1, id: "k_paci", ages: ["toddler"], line: true, src: "Comfort", t: k => "Pacifier or lovey: when does " + k + " get it?", ex: "Pacifier only in the crib and the car. Bunny goes everywhere." },
       { id: "k_potty", ages: ["toddler", "napdrop", "preschool"], line: true, src: "Potty", t: k => "Diapers, pull-ups or underwear for " + k + "? Any potty routine?" },
-      { q: 1, id: "k_school", ages: ["school"], src: "Homework and screens", t: k => "Homework and screen rules for " + k },
+      { q: 1, id: "k_school", ages: ["school"], src: "Homework", t: k => "Homework rules for " + k },
       { q: 1, id: "k_rules", ages: ["teen"], src: "Curfew and phone", t: k => "Curfew, phone and going-out rules for " + k },
       { id: "k_sleep", line: true, src: "Sleep", t: k => "What does " + k + " need to fall asleep?", tod: k => "What does " + k + " need to fall asleep? Pacifier, lovey, sleep sack, milk?" },
       { q: 1, id: "k_comfort", line: true, src: "Comfort", t: k => "What calms " + k + " down?" },
@@ -829,8 +829,18 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       { id: "k_wakes", line: true, src: "Sleep", t: k => "If " + k + " wakes up at night, what do you do?", ex: "Walk them back, a sip of water, back rub for a minute. Don't bring them to our bed.", todEx: "Pat their back, pacifier back in, and leave. Only pick them up if they're sick." },
       { id: "k_meltdown", line: true, src: "Comfort", t: k => "Meltdown in public: what do you do?", ex: "Get down to their level, take them somewhere quiet, wait it out. No bribes.", tod: k => "Tantrum in public: what do you do with " + k + "?", todEx: "Pick them up, go somewhere quiet, and hold them until it passes. No snacks as a bribe." },
       { id: "k_scared", line: true, src: "Comfort", t: k => "Is " + k + " scared of anything?", ex: "The vacuum and thunder. Headphones and a hug help." },
-      { id: "k_screens", line: true, src: "Screens", t: k => "When does " + k + " get a show or the tablet?", ex: "One show while dinner is cooking. Tablet only on long car rides.", todEx: "No screens yet, except a video call with Grandma." },
       { id: "k_hurt", line: true, src: "Health", t: k => "Bumps and scrapes: when is it a bandage, and when do you call?", ex: "Wash, bandage, hug. Call me if there's a lot of blood, a hit to the head, or they can't put weight on it.", tod: k => "Falls and bumps: when is it a hug, and when do you call?", todEx: "Hug and ice. Call me for a hit to the head with throwing up or extra sleepiness, or if they won't use an arm or leg." }
+    ]},
+    { kid: true, screen: true, title: "Screen time", desc: "Shows, tablets, games and phones. If the answer is no screens, you skip straight ahead.", items: [
+      { q: 1, id: "k_screens", gate: 1, line: true, src: "Screen time", t: (k, kd) => kd && kd.age === "teen" ? "Phone, games and screens for " + k + ": how much, and when?" : "Does " + k + " get screen time? How much?", tod: k => "Does " + k + " get any screen time? Shows, video calls, the tablet", ex: "One show while dinner is cooking. Tablet only on long car rides.", todEx: "No screens yet, except a video call with Grandma." },
+      { q: 1, id: "k_scr_what", line: true, src: "Screen time", t: (k, kd) => kd && kd.age === "teen" ? "Any apps, games or sites that are off limits for " + k + "?" : "Which shows, apps or games are okay for " + k + "?", ex: "Bluey, Daniel Tiger, the drawing app. No YouTube on their own." },
+      { q: 1, id: "k_scr_off", line: true, src: "Screen time", t: k => "When are screens off for " + k + ", and how do you turn them off?", ex: "Off at dinner and an hour before bed. Five-minute warning, then it's off. No arguing." },
+      { id: "k_scr_where", line: true, src: "Screen time", t: k => "Where can " + k + " use screens?", ex: "Living room only. Never in bedrooms." }
+    ], more: [
+      { id: "k_scr_tantrum", line: true, src: "Screen time", t: k => "What if " + k + " melts down when the screen goes off?", ex: "Calm voice, the screen stays off, and they lose the next one." },
+      { id: "k_scr_out", line: true, src: "Screen time", t: k => "Screens at restaurants or on long drives?", ex: "Car rides over an hour, yes. Restaurants, no. Bring crayons." },
+      { id: "k_scr_earn", line: true, src: "Screen time", t: k => "Can " + k + " earn extra screen time?", ex: "No. Screen time isn't a reward or a punishment, it's just the rule." },
+      { id: "k_scr_sick", line: true, src: "Screen time", t: k => "Sick days: do the screen rules change?", ex: "Yes, shows are fine all day when they're sick." }
     ]},
     { title: "Warmth and connection", desc: "How you show care and respond to your kids. Answered once for all your kids.", items: [
       { q: 1, id: "w1", src: "PSDQ · Authoritative", t: "You comfort and show understanding when your child is upset.", ex: 5 },
@@ -892,11 +902,51 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     ]}
   ];
   sections.push({ qa: true, title: "Your common Q&A", desc: "Questions you get asked all the time. Add your answer once, and Ask Mom uses it word for word.", items: [] });
-  state.qa = [
-    { q: "Can they have a sleepover?", a: "Only on weekends, and I need to know the parents first.", why: "They're wrecked the next day, and I want to know who's in charge." },
-    { q: "Where's the Tylenol?", a: "Top cabinet, left of the sink. Dose is on the box by weight." },
-    { q: "Can friends come over?", a: "Yes if homework's done. Two friends max, and they stay downstairs.", why: "More than two and nobody's actually watching them." }
-  ];
+  // Common Q&A examples by age. Until Mom edits them, they follow her kids' ages.
+  const bandOf = k => k.age === "teen" ? "teen" : (k.age === "toddler" || k.age === "napdrop") ? "tiny" : k.age === "preschool" ? "little" : "big";
+  const QA_EX = {
+    tiny: [
+      { q: "Can they have a snack before dinner?", a: "A small one before 4:30, like fruit or cheese. After that, dinner is the snack.", why: "Hungry toddlers melt down, but a late snack means no dinner." },
+      { q: "Where's the Tylenol?", a: "Top cabinet, left of the sink. Infant dose by weight is on the box. Use the syringe, not a spoon." },
+      { q: "They won't nap. Now what?", a: "30 minutes in the crib with the lights off, even if they just talk. Then quiet play and an earlier bedtime.", why: "The rest still counts, and skipping it means a rough evening." },
+      { q: "Can they have the pacifier?", a: "In the crib and the car. Not walking around.", why: "It's for sleep, and they talk more without it." },
+      { q: "They bumped their head. Do I call?", a: "Ice and cuddles. Call me if they throw up, get really sleepy, or aren't acting like themselves." },
+      { q: "Can they watch a show?", a: "One short show while you cook dinner. Not before nap or bed." }
+    ],
+    little: [
+      { q: "Can they have a snack before dinner?", a: "Fruit or veggies only after 4. Dinner's at 5:30." },
+      { q: "Where's the Tylenol?", a: "Top cabinet, left of the sink. Dose is on the box by weight." },
+      { q: "Can they watch another show?", a: "One more if they're ready for bath first. Then it's off.", why: "Shows are the reward, not the default." },
+      { q: "They won't stay in bed. What do I do?", a: "Walk them back with no chatting, every time. One extra hug, that's it." }
+    ],
+    big: [
+      { q: "Can friends come over?", a: "Yes if homework's done. Two friends max, and they stay downstairs.", why: "More than two and nobody's actually watching them." },
+      { q: "Where's the Tylenol?", a: "Top cabinet, left of the sink. Dose is on the box by weight." },
+      { q: "Can they have more screen time?", a: "Not on school nights. Weekends, one more hour if chores are done." },
+      { q: "Can they have a sleepover?", a: "Only on weekends, and I need to know the parents first.", why: "They're wrecked the next day, and I want to know who's in charge." }
+    ],
+    teen: [
+      { q: "Can they go out tonight?", a: "Yes if I know where and who. Home by 10 on school nights, 11 on weekends." },
+      { q: "Can they have their phone in their room?", a: "Phone charges in the kitchen at 9:30.", why: "Nobody sleeps with a phone next to them." },
+      { q: "Can they skip dinner?", a: "They sit with us for 15 minutes, even if they're not hungry." }
+    ]
+  };
+  // Extra questions Mom can add with one tap, for her kids' ages
+  const QA_MORE = {
+    tiny: ["Can they have juice?", "Do they need a jacket on the walk?", "Can they go in the bath without me?", "What if they won't let me change their diaper?", "Do they need sunscreen today?", "Can they sleep in our bed?", "What do they eat if they won't eat dinner?", "Should they wear shoes at the park?", "Teething and cranky: what helps?", "Can they play with the dog?", "How long can they be in the stroller?", "Can Grandma give them sweets?"],
+    little: ["Can they have dessert?", "Can they ride their bike without me watching?", "Do they need a nap today?", "Can they go to a friend's house?", "What if they wet the bed?", "Can they help in the kitchen?", "Can they pick their own clothes?", "Are bad words a time-out?"],
+    big: ["Can they walk to a friend's house alone?", "Can they skip practice?", "Can they stay up late on Friday?", "Do they have to finish dinner?", "Can they download a new game?", "Can they have soda?", "Is homework done before or after play?", "Can they have a friend over on a school night?"],
+    teen: ["Can they drive with friends?", "Can they go to a party?", "Can they skip school if they feel off?", "Can they spend their own money?", "Can they stay home alone overnight?", "Can they have their phone at dinner?"]
+  };
+  function familyBands() { const ks = youngestFirst(); return [...new Set([bandOf(ks[0]), bandOf(ks[ks.length - 1])])]; }
+  function qaExamples() {
+    const b = familyBands(), out = QA_EX[b[0]].slice(0, b.length > 1 ? 3 : 6);
+    if (b[1]) QA_EX[b[1]].filter(x => !out.some(y => y.q === x.q)).slice(0, 2).forEach(x => out.push(x));
+    return copy(out);
+  }
+  // keep the untouched examples in step with the kids' ages
+  function syncQAExamples() { if (state.qaEx) state.qa = qaExamples(); }
+  state.qaEx = true;
   sections.forEach(s => (s.items.concat(s.more || [])).forEach(i => { if (!s.kid) state.answers[i.id] = i.ex; }));
   // Each time Mom comes back to the questionnaire after finishing it, she gets questions she hasn't seen yet.
   state.qPass = 0; state.qDone = false; state.qSeen = new Set(); state.qSet = null;
@@ -913,7 +963,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       const j = genAt[si]++;
       if (s.kid) {
         const v = Math.floor(j / SITS.length) % 2, sitOf = kd => (isTod(kd) ? TSITS : SITS)[j % SITS.length];
-        const tpl = si === 0 ? (v ? (k, kd) => "What should " + k + " wear for " + sitOf(kd) + "?" : (k, kd) => "What does " + k + " need for " + sitOf(kd) + "?")
+        const tpl = s.screen ? (k, kd) => "Screens during " + sitOf(kd) + " for " + k + ": yes, no, or how long?" : si === 0 ? (v ? (k, kd) => "What should " + k + " wear for " + sitOf(kd) + "?" : (k, kd) => "What does " + k + " need for " + sitOf(kd) + "?")
                              : (v ? (k, kd) => "What usually goes wrong for " + k + " during " + sitOf(kd) + "?" : (k, kd) => "How do you keep " + k + " happy during " + sitOf(kd) + "?");
         out.push({ id: "g" + si + "_" + j, line: true, src: "New situation", t: tpl });
       } else {
@@ -957,6 +1007,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     con_listen: ["One warning", "Screens are done", "Early bedtime", "Time-out"],
     isms: ["Use your words.", "Because I said so.", "I'm not mad, I'm disappointed.", "We don't quit in the middle."],
     sib: ["Youngest first", "Separate them", "Give the older one a job", "Whoever's hurt first"],
+    k_screens: ["No screens", "One show a day", "Only in the car", "Video calls only", "Weekends only", "After homework"],
     con_bite: ["Set them down", "\u201cGentle hands\u201d", "Comfort the other one first", "Short break on my lap"],
     con_fight: ["It happens anyway", "Name the feeling", "Sing a song", "Hand them a toy"],
     con_run: ["Carry them", "Hold hands", "Stroller straps on"],
@@ -970,7 +1021,8 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     k_sleep: ["Sleep sack", "Pacifier", "Lovey", "White noise", "Milk before bed", "Rocking"],
     k_comfort: ["Being held", "Pacifier", "Lovey", "Rocking", "A song", "Cold teether"],
     k_sick: ["Temperature first", "Call me over 100.4", "Tylenol by weight", "Frozen washcloth for teeth"],
-    k_bath: ["Every night", "Every other night", "A wipe-down is fine", "Skip if it's past bedtime"]
+    k_bath: ["Every night", "Every other night", "A wipe-down is fine", "Skip if it's past bedtime"],
+    k_screens: ["No screens yet", "Video calls only", "One short show", "Only in the car"]
   };
   const MULTILINE = { k_meals: 1, isms: 1 };
   const hasOpt = (val, o) => String(val || "").toLowerCase().includes(o.toLowerCase());
@@ -1013,7 +1065,10 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     $("#kidTabs").hidden = !s.kid;
     if (s.kid) $("#kidTabs").innerHTML = '<span class="muted">Answering for</span>' + state.kids.map((k, i) => '<button type="button" data-ktab="' + i + '" aria-pressed="' + (i === state.kidTab) + '">' + kidAv(k) + kidName(k) + '</button>').join("");
     if (s.qa) { renderQA(); return finishSection(s); }
-    const shown = itemsFor(s, state.sec).filter(i => (state.qPass > 0 || !quick || i.q) && (s.kid ? (!i.ages || i.ages.includes(kid.age)) : fitsFamily(i)));
+    let pool = itemsFor(s, state.sec);
+    const noScreens = s.screen && NO_SCREENS.test(kid.a.k_screens || ((isTod(kid) && s.items[0].todEx) || s.items[0].ex));
+    if (s.screen) pool = noScreens ? [s.items[0]] : [s.items[0]].concat(pool.filter(i => !i.gate));
+    const shown = pool.filter(i => (state.qPass > 0 || !quick || i.q) && (s.kid ? (!i.ages || i.ages.includes(kid.age)) : fitsFamily(i)));
     const exOf = i => (isTod(kid) && i.todEx) || i.ex;
     shown.forEach(i => { state.qSeen.add(i.id + "|" + i.t.toString()); if (s.kid && kid.a[i.id] == null && exOf(i)) kid.a[i.id] = exOf(i); });
     $("#qPanel").innerHTML = shown.map(i => {
@@ -1036,21 +1091,34 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       const f = $("#q-" + b.dataset.pick);
       f.value = togglePick(f.value, b.textContent, b.dataset.pick);
       save(f); syncChips(f);
+      if (f.dataset.free === "k_screens") renderSection();
     }));
+    // A "no screens" answer skips the rest of the screen time questions; a yes brings them back.
+    const gate = $("#q-k_screens"); if (gate) gate.addEventListener("change", renderSection);
+    if (s.screen && noScreens) $("#qPanel").insertAdjacentHTML("beforeend", '<p class="muted" style="font-size:.88rem">No screens, so the rest of the screen time questions are skipped.</p>');
     finishSection(s);
   }
+  const NO_SCREENS = /\bno (screens?|tv|shows?)\b|\bnone\b|^\s*no\b|video calls only/i;
   function renderQA() {
+    syncQAExamples();
+    const b = familyBands(), ph = QA_EX[b[0]][0].q;
+    const left = b.map(x => QA_MORE[x].filter(q => !state.qa.some(y => y.q === q))), more = [];
+    for (let i = 0; more.length < 8 && left.some(l => i < l.length); i++) left.forEach(l => { if (l[i] && more.length < 8) more.push(l[i]); });
     $("#qPanel").innerHTML = '<p class="muted">Anything Dad or the sitter asks you over and over? Add it here.</p>' +
-      state.qa.map((x, i) => '<div class="qa" data-qa="' + i + '"><div class="field" style="max-width:none"><label for="qaq' + i + '">Question</label><input type="text" id="qaq' + i + '" data-qaq="' + i + '" value="' + esc(x.q) + '" placeholder="Can they have a sleepover?"></div>' +
+      state.qa.map((x, i) => '<div class="qa" data-qa="' + i + '"><div class="field" style="max-width:none"><label for="qaq' + i + '">Question</label><input type="text" id="qaq' + i + '" data-qaq="' + i + '" value="' + esc(x.q) + '" placeholder="' + esc(ph) + '"></div>' +
         '<div class="field" style="max-width:none"><label for="qaa' + i + '">Your answer</label><textarea id="qaa' + i + '" data-qaa="' + i + '" placeholder="How you\'d answer it">' + esc(x.a) + '</textarea></div>' +
         '<div class="field" style="max-width:none"><label for="qaw' + i + '">Why? One line (optional)</label><input type="text" id="qaw' + i + '" data-qaw="' + i + '" value="' + esc(x.why || "") + '" placeholder="So Ask Mom can explain it, not just say it"></div>' +
         '<button type="button" class="linkbtn" data-qadel="' + i + '">Remove</button></div>').join("") +
-      '<button type="button" class="btn ghost" id="addQA">+ Add a Q&amp;A</button>';
-    $$("#qPanel [data-qaq]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaq].q = el.value; }));
-    $$("#qPanel [data-qaa]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaa].a = el.value; }));
-    $$("#qPanel [data-qaw]").forEach(el => el.addEventListener("input", () => { state.qa[el.dataset.qaw].why = el.value; }));
-    $$("#qPanel [data-qadel]").forEach(el => el.addEventListener("click", () => { state.qa.splice(+el.dataset.qadel, 1); renderQA(); }));
-    $("#addQA").onclick = () => { state.qa.push({ q: "", a: "" }); renderQA(); const qs = $$("#qPanel [data-qaq]"); qs[qs.length - 1].focus(); };
+      (more.length ? '<div class="qa"><span class="src">Questions you might get</span><span class="muted" style="font-size:.85rem">Tap one to add it, then write your answer.</span><div class="pick" role="group" aria-label="Suggested questions">' + more.map(q => '<button type="button" data-qamore="' + esc(q) + '" aria-pressed="false">+ ' + esc(q) + '</button>').join("") + '</div></div>' : "") +
+      '<button type="button" class="btn ghost" id="addQA">+ Add your own Q&amp;A</button>';
+    const mine = () => { state.qaEx = false; };
+    $$("#qPanel [data-qaq]").forEach(el => el.addEventListener("input", () => { mine(); state.qa[el.dataset.qaq].q = el.value; }));
+    $$("#qPanel [data-qaa]").forEach(el => el.addEventListener("input", () => { mine(); state.qa[el.dataset.qaa].a = el.value; }));
+    $$("#qPanel [data-qaw]").forEach(el => el.addEventListener("input", () => { mine(); state.qa[el.dataset.qaw].why = el.value; }));
+    $$("#qPanel [data-qadel]").forEach(el => el.addEventListener("click", () => { mine(); state.qa.splice(+el.dataset.qadel, 1); renderQA(); }));
+    const focusAns = i => { const a = $("#qaa" + i); if (a) a.focus(); };
+    $$("#qPanel [data-qamore]").forEach(el => el.addEventListener("click", () => { mine(); state.qa.push({ q: el.dataset.qamore, a: "" }); renderQA(); focusAns(state.qa.length - 1); }));
+    $("#addQA").onclick = () => { mine(); state.qa.push({ q: "", a: "" }); renderQA(); const qs = $$("#qPanel [data-qaq]"); qs[qs.length - 1].focus(); };
   }
   function finishSection(s) {
     $("#prevSec").disabled = state.sec === 0 && state.kidTab === 0;
@@ -1101,9 +1169,10 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
     const rows = [["Warmth", p.warmth], ["Rules and follow-through", p.demand], ["Emotion coaching", p.coach], ["Lets kids decide", p.autonomy], ["Harsh discipline", p.harsh, 1], ["Gives in", p.lenient, 1]];
     $("#bars").innerHTML = rows.map(r => '<div class="bar"><span>' + r[0] + '</span><div class="track"><div class="fill' + (r[2] ? " sun" : "") + '" style="width:' + r[1] + '%"></div></div><span>' + r[1] + '</span></div>').join("");
     $("#isms").innerHTML = isms().map(m => '<span class="chip">“' + esc(m) + '”</span>').join("");
+    syncQAExamples();
     const whys = Object.entries(state.why || {}).filter(([, w]) => w).concat((state.qa || []).filter(x => x.why).map(x => [x.q, x.why])).slice(0, 6);
     $("#whys").innerHTML = whys.length ? '<h4 style="margin:14px 0 6px">Your reasoning</h4><ul class="heads">' + whys.map(([q, w]) => '<li><b>' + esc(q.replace(/^“|”$/g, "")) + '</b> ' + esc(w) + '</li>').join("") + '</ul>' : "";
-    const f = [["Age", k => AGES[k.age]], ["Runs", k => k.a.k_temp], ["Layers", k => k.a.k_layers], ["Go-to meals", k => lines(k.a.k_meals).join(", ")], ["Snacks", k => k.a.k_snacks], ["Avoid", k => k.a.k_avoid], ["Bath", k => k.a.k_bath], ["Naps", k => k.a.k_nap], ["Quiet time", k => k.a.k_quiet], ["Potty", k => k.a.k_potty], ["Homework and screens", k => k.a.k_school], ["Curfew and phone", k => k.a.k_rules], ["Sleep", k => k.a.k_sleep], ["Comfort", k => k.a.k_comfort], ["Sick or hurt", k => k.a.k_sick]];
+    const f = [["Age", k => AGES[k.age]], ["Runs", k => k.a.k_temp], ["Layers", k => k.a.k_layers], ["Go-to meals", k => lines(k.a.k_meals).join(", ")], ["Snacks", k => k.a.k_snacks], ["Avoid", k => k.a.k_avoid], ["Bath", k => k.a.k_bath], ["Naps", k => k.a.k_nap], ["Quiet time", k => k.a.k_quiet], ["Potty", k => k.a.k_potty], ["Screen time", k => k.a.k_screens], ["Homework", k => k.a.k_school], ["Curfew and phone", k => k.a.k_rules], ["Sleep", k => k.a.k_sleep], ["Comfort", k => k.a.k_comfort], ["Sick or hurt", k => k.a.k_sick]];
     $("#little").innerHTML = '<tr><th></th>' + state.kids.map(k => '<th scope="col">' + kidTag(k) + '</th>').join("") + '</tr>' +
       f.filter(r => state.kids.some(k => r[1](k))).map(r => '<tr><th scope="row">' + r[0] + '</th>' + state.kids.map(k => '<td>' + esc(r[1](k) || "") + '</td>').join("") + '</tr>').join("");
     paintAvatars();
@@ -1397,11 +1466,19 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
       ["Routine", k => k + " fell asleep in the car at 4pm, an hour before dinner.", k => "Let them sleep 20 minutes, then wake them. Late naps wreck bedtime."],
       ["Make it right", k => k + " drew on the wall with a permanent marker.", k => "Markers go up high. " + k + " helps scrub with a wet cloth. Calm voice, it's paint, not a crime."],
       ["Imagination", k => k + " insists they're a dinosaur and will only roar, not talk.", k => "Roaring is fine at play. At dinner the dinosaur uses words for one minute to say what they want."],
-      ["Safety", k => k + " figured out how to open the front door.", k => "Chain lock up high, today. Tell them outside is only with a grown-up, every time."]
+      ["Safety", k => k + " figured out how to open the front door.", k => "Chain lock up high, today. Tell them outside is only with a grown-up, every time."],
+      ["Routine", k => k + " threw every bite of dinner on the floor.", k => "Dinner's over. Down from the high chair, no snack swap. Milk before bed like usual."],
+      ["Pick your battles", k => k + " wants to carry a frozen waffle around all afternoon.", k => "Fine, it's a waffle. It goes in the trash before nap."],
+      ["Safety", k => k + " climbed onto the kitchen counter.", k => "Down right away, calm voice: \u201cfeet on the floor.\u201d Push the chairs in so they can't do it again."],
+      ["Make it right", k => k + " bit a kid at the park over a shovel.", k => "Check on the other kid first. " + k + " sits with you for a minute, then you try again. Leave if it happens twice."],
+      ["Routine", k => k + " is screaming in the car seat and won't buckle.", k => "Buckle them anyway, every time. Sing, hand them a snack, and drive. Car seat is never optional."],
+      ["Imagination", k => k + " wants to give the dog a bath in the toilet.", k => "Lid down, toilet's off limits. Let them wash a toy dog in the sink instead."],
+      ["Comfort", k => k + " woke up at 5 AM and is wide awake.", k => "Back in the crib with the lights off until 6. If they're still up, quiet play in the dark."],
+      ["Pick your battles", k => k + " will only eat food that's orange today.", k => "Carrots, cheese, oranges, sweet potato. Offer it with what we're having. It'll pass."]
     ],
     multi: [
       ["Siblings", () => "The kids glued their hands together to be twins.", () => "Warm soapy water, no panic. Then they're apart for 30 minutes, separate rooms."],
-      ["Siblings", () => "The kids want a sleepover in the same bed tonight.", () => "Yes on a weekend, no on a school night. Tonight they can read together for 15 minutes, then their own beds."]
+      ["Siblings", () => "The kids want to sleep in the same room tonight.", () => "Not tonight, nobody will sleep. They can read together for 15 minutes, then their own beds."]
     ]
   };
   Object.assign(followups, {
@@ -1599,6 +1676,7 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color:
   const STOP = new Set(["the", "and", "can", "they", "have", "what", "where", "when", "should", "does", "with", "come", "over", "this", "that", "your", "about", "is", "a", "to", "it", "do", "i", "my", "their", "there", "s"]);
   const words = t => String(t).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/s$/, ""));
   function matchQA(q) {
+    syncQAExamples();
     const qw = new Set(words(q));
     let best = null, bestScore = 0;
     (state.qa || []).forEach(x => {
